@@ -15,7 +15,25 @@ $("reload-requests").onclick=()=>manageList().catch(e=>status(e.message));
 $("invite-form").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{const r=await requestAPI("create_invite",{label:$("invite-label").value,hours:Number($("invite-hours").value),uses:Number($("invite-uses").value)});$("new-code").value=r.code;$("new-code-wrap").hidden=false;await manageList();status("邀請碼已建立，請私下分享。")}catch(e){status(e.message)}finally{busy=false}};
 $("copy-code").onclick=async()=>{try{await navigator.clipboard.writeText($("new-code").value);status("已複製邀請碼")}catch{$("new-code").select()}};
 $("close-invites").onclick=async()=>{if(!confirm("關閉所有邀請碼？已加入的管理員不受影響。"))return;try{await requestAPI("close_invites");$("new-code").value="";$("new-code-wrap").hidden=true;await manageList();status("已關閉新管理員註冊")}catch(e){status(e.message)}};
-async function enter(){await api("admin_check");$("login").hidden=true;$("editor").hidden=false;status("已登入");await list();await loadManage()}
+async function loadSubscriptionCount() {
+  const count = $("subscription-count");
+  const refresh = $("refresh-subscription-count");
+  if (refresh.disabled) return;
+
+  refresh.disabled = true;
+  count.textContent = "讀取中…";
+  try {
+    const { active_count: activeCount } = await api("subscription_count");
+    if (!Number.isSafeInteger(activeCount) || activeCount < 0) throw Error("Invalid subscription count");
+    count.textContent = activeCount.toLocaleString("zh-TW") + " 筆";
+  } catch {
+    count.textContent = "暫時無法取得";
+  } finally {
+    refresh.disabled = false;
+  }
+}
+$("refresh-subscription-count").onclick = loadSubscriptionCount;
+async function enter(){await api("admin_check");$("login").hidden=true;$("editor").hidden=false;status("已登入");void loadSubscriptionCount();await list();await loadManage()}
 $("login-form").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{status("登入中…");const email=$("email").value.trim().toLowerCase();const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.anonKey,"Content-Type":"application/json"},body:JSON.stringify({email,password:$("password").value})});const j=await r.json();if(!r.ok||!j.access_token)throw Error("登入失敗，請確認帳密及信箱驗證狀態");remember=$("remember").checked;forget();saveSession(j);$("password").value="";try{await api("admin_check")}catch(e){if(e.status!==403)throw e;let code=$("login-code").value.trim();try{const x=JSON.parse(localStorage.getItem(INVITE)||"null");if(!code&&x?.email===email)code=x.code}catch{}if(!code)throw Error("尚未取得管理權限，請填寫有效邀請碼後登入。");await requestAPI("redeem",{code});try{localStorage.removeItem(INVITE)}catch{}$("login-code").value=""}await enter()}catch(e){await signout();$("editor").hidden=true;$("login").hidden=false;status(e.message)}finally{busy=false}};
 $("logout").onclick=async()=>{await signout();$("editor").hidden=true;$("admin-management").hidden=true;$("new-code").value="";$("new-code-wrap").hidden=true;$("login").hidden=false;$("password").value="";status("已登出");inviteStatus()};
 async function restore(){try{const x=JSON.parse(localStorage.getItem(SESSION)||"null");if(!x?.refresh||x.until<Date.now()){forget();return}remember=true;refreshToken=x.refresh;expiry=0;await renew();await enter()}catch{forget();$("editor").hidden=true;$("login").hidden=false;status("請重新登入")}}
