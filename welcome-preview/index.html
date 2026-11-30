@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101820">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/v2-app-icon-180.png">
+  <link rel="icon" href="/assets/v2-app-icon-192.png">
+  <title>光光猴｜歡迎推播測試</title>
+  <style>
+    :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101820;color:#f4f6f8}
+    body{margin:0}main{max-width:34rem;margin:4rem auto;padding:0 1rem}
+    header{display:flex;align-items:center;gap:.9rem}header img{width:3rem;height:3rem;border-radius:.85rem}
+    h1{font-size:1.45rem;margin:0;color:#f6d58e}p{line-height:1.6}
+    form,section{margin:1.25rem 0;padding:1.25rem;border:1px solid #46515b;border-radius:.9rem;background:#17232d}
+    label{display:block;margin:.75rem 0}input{box-sizing:border-box;width:100%;margin-top:.35rem}
+    input,button{font:inherit;padding:.65rem .85rem;border:1px solid #79858e;border-radius:.55rem}
+    button{background:#f6d58e;color:#191c20;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+    #reset{background:transparent;color:inherit} .actions{display:flex;flex-wrap:wrap;gap:.6rem}
+    #status{min-height:1.6em}#setup{color:#e4c47e}
+  </style>
+  <script defer src="/action-report-config.js"></script>
+  <script defer src="./test.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/assets/v2-app-icon-192.png" alt="">
+      <h1>歡迎推播測試</h1>
+    </header>
+    <p>訂閱後，這台裝置會收到一則「謝謝你訂閱光光猴！」測試推播。</p>
+    <p id="setup" hidden></p>
+    <form id="login" hidden>
+      <label>管理員信箱<input name="email" type="email" autocomplete="username" required></label>
+      <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
+      <button id="sign-in" type="submit">登入測試</button>
+    </form>
+    <section id="test" aria-label="訂閱測試" hidden>
+      <div class="actions">
+        <button id="subscribe" type="button">🔔 開啟訂閱通知</button>
+        <button id="reset" type="button" disabled>重置測試訂閱</button>
+      </div>
+      <p id="delivery" aria-live="polite" hidden></p>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
