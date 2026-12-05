@@ -7,8 +7,8 @@
   'use strict';
   var D = window.PORTAL_I18N || { en: {}, zhHant: {}, zhHans: {}, charmap: {} };
   var CFG = window.PORTAL_I18N_CONFIG || {};
-  var LANGS = [{ code: 'zh-Hant', name: '繁體中文' }, { code: 'zh-Hans', name: '简体中文' }, { code: 'en', name: 'English' },
-               { code: 'ja', name: '日本語' }, { code: 'ko', name: '한국어' }, { code: 'hi', name: 'हिन्दी' }];
+  var LANGS = [{ code: 'zh-Hant', name: '繁體中文', flag: '🇹🇼' }, { code: 'zh-Hans', name: '简体中文', flag: '🇨🇳' }, { code: 'en', name: 'English', flag: '🇺🇸' },
+               { code: 'ja', name: '日本語', flag: '🇯🇵' }, { code: 'ko', name: '한국어', flag: '🇰🇷' }, { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' }];
   var FULL = { ja: 1, ko: 1, hi: 1 }; // translated from the Chinese text
   var KEY = 'mm.portal.lang';
   var CJK = /[一-鿿]/;
@@ -80,7 +80,7 @@
     return t;
   }
   function skip(el) {
-    if (!el || el.closest('script,style,noscript,#mmTopbar .mm-lang-menu')) return true;
+    if (!el || el.closest('script,style,noscript,#mmTopbar .mm-lang-menu,#mmTopbar .mm-lang-name')) return true;
     if (el.closest('.u-en,.float-label-en,body [lang="en"]')) return true; // not <html lang>, which follows the chosen language
     if (lang === 'en' && el.closest('.u-zh,.float-label-zh')) return true; // hidden in English (its .u-en twin shows)
     return false;
@@ -154,7 +154,7 @@
     bar.innerHTML =
       '<div class="mm-row"><a class="mm-brand" href="#top" aria-label="top"><span class="mm-logo" aria-hidden="true">🐵</span><span class="mm-title"></span></a>' +
       '<div class="mm-lang"><button type="button" class="mm-lang-btn" aria-haspopup="true" aria-expanded="false">' +
-      icon('M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19') +
+      '<span class="mm-lang-flag" aria-hidden="true"></span>' +
       '<span class="mm-lang-name"></span><svg width="11" height="7" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>' +
       '<ul class="mm-lang-menu" role="menu"></ul></div></div>' +
       '<div class="mm-share" role="group">' +
@@ -164,7 +164,7 @@
     var menu = bar.querySelector('.mm-lang-menu'), btn = bar.querySelector('.mm-lang-btn');
     LANGS.forEach(function (l) {
       var li = document.createElement('li'); li.setAttribute('role', 'none');
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.lang = l.code; b.lang = l.code; b.textContent = l.name;
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.lang = l.code; b.lang = l.code; var f=document.createElement('span'); f.className='mm-lang-flag'; f.setAttribute('aria-hidden','true'); f.textContent=l.flag; var label=document.createElement('span'); label.className='mm-lang-option-name'; label.textContent=l.name; b.appendChild(f); b.appendChild(label);
       b.addEventListener('click', function () { close(); apply(l.code, true); btn.focus(); });
       li.appendChild(b); menu.appendChild(li);
     });
@@ -193,7 +193,9 @@
   function paintBar() {
     if (!bar) return;
     bar.querySelector('.mm-title').textContent = ui('ui.title');
-    bar.querySelector('.mm-lang-name').textContent = LANGS.filter(function (l) { return l.code === lang; })[0].name;
+    var active=LANGS.filter(function (l) { return l.code === lang; })[0];
+    bar.querySelector('.mm-lang-flag').textContent = active.flag;
+    bar.querySelector('.mm-lang-name').textContent = active.name;
     bar.querySelector('.mm-lang-btn').setAttribute('aria-label', ui('ui.lang'));
     bar.querySelector('.mm-share').setAttribute('aria-label', 'Official Threads');
     bar.querySelectorAll('.mm-lang-menu button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lang === lang)); });
