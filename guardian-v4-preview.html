@@ -2662,7 +2662,6 @@ var TABS=[
  {k:'action',zh:'我要行動',en:'Act',icon:SVG('<path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V10"/><path d="M10 10V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M13 10V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M16 11V9a1.5 1.5 0 0 1 3 0v4.5A7.5 7.5 0 0 1 11.5 21h-.6A6.9 6.9 0 0 1 5 17.6L3.6 15a1.6 1.6 0 0 1 2.6-1.8L7 14"/>')},
  {k:'community',zh:'交流互動',en:'Community',icon:SVG('<path d="M19.5 13.6 12 21l-7.5-7.4A5 5 0 1 1 12 7a5 5 0 1 1 7.5 6.6z"/>')},
  {k:'more',zh:'更多資訊',en:'More',icon:SVG('<path d="M4 6h16M4 12h16M4 18h16"/>')},
- {k:"archive",zh:"歷史公告",en:"Announcement archive",icon:SVG('<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>')},
  {k:"newsletter",zh:"猴聲電子報",en:"Monkey Voice",icon:SVG('<path d="M5 5h14v14H5zM9 9h6m-6 4h6"/>')},
  {k:"join",zh:"入會與會員進度",en:"Membership",icon:SVG('<path d="M5 5h14v14H5zM9 9h6m-6 4h6"/>')},
  {k:"outreach",zh:"申訴與寄信",en:"Letters & grievances",icon:SVG('<path d="M5 5h14v14H5zM9 9h6m-6 4h6"/>')},
@@ -2764,16 +2763,16 @@ function spy(){
 /* Tab addresses: Home = plain URL; other tabs = #action #news #community #more.
    Older #v2-… addresses (saved shortcuts, shared links) still work and are tidied in place. */
 function tabHash(k){return k==='home'?'':'#'+k;}
-var TAB_RE=/^(?:v2-)?(home|action|news|community|more|archive|newsletter|join|outreach|volunteer|articles|progress|strategy|media|letters|games|faq|calendar|rights)$/;
+var TAB_RE=/^(?:v2-)?(home|action|news|community|more|newsletter|join|outreach|volunteer|articles|progress|strategy|media|letters|games|faq|calendar|rights)$/;
 function route(hash,opts){
  opts=opts||{};
  var id='';try{id=decodeURIComponent(String(hash||'').replace(/^#/,''));}catch(e){id='';}
  if(!id||id==='top')return show('home',null,id?{replace:true}:opts);
- if(id==='vote'||id==='v2-vote'){var v=$('vote-stage2-preview');return show(tabOf(v)||'home','vote-stage2-preview',opts);}
+ if(id==='vote'||id==='v2-vote'){var v=$('vote-stage2-preview');return v&&!v.hidden?show('home','vote-stage2-preview',opts):show('home',null,opts);}
  if(id==='assistant'||id==='v2-assistant')return show('home','v4-home-assistant',opts);
  var m=id.match(TAB_RE);
  if(m){if('#'+id!==tabHash(m[1])&&opts.push===false)opts={replace:true};return show(m[1],null,opts);}
- var t=document.getElementById(id),k=tabOf(t);
+ var t=document.getElementById(id),k=t&&!t.hidden?tabOf(t):null;
  if(k)return show(k,id,opts);
  show('home',null,opts);
 }
@@ -3221,24 +3220,13 @@ function init(){
  if(voteBlock){var date=voteBlock.querySelector('.v2v-date');if(date)date.after(countdown);else voteBlock.prepend(countdown);}
  var opens=Date.parse('2026-12-07T11:00:00+08:00'),ends=Date.parse('2026-12-13T15:00:00+08:00');
 
- var archive=el('section',{id:'v4-archive-list',class:'v2-block v4-archive'},'<h2>'+bi('歷史公告','Announcement archive')+'</h2><p class="v4-muted">'+bi('已到期的活動與公告集中保存，不再佔用首頁。','Expired events and notices are kept here instead of on the home page.')+'</p><div id="v4-archive-events"></div><h3>'+bi('後台公告紀錄','Published notices')+'</h3><div id="v4-archive-notices" class="g3-list"><p>'+bi('正在讀取公告…','Loading notices…')+'</p></div>');
- pages.archive.appendChild(archive);
- var archiveLink=el('div',{class:'v4-archive-link'},'<button type="button" data-v2-go="archive">'+bi('查看歷史公告','View past announcements')+' <span aria-hidden="true">›</span></button>');
- pages.home.appendChild(archiveLink);
- var archivedEvents=$('v4-archive-events'),emptyEvents=el('p',{class:'v4-muted'},bi('目前沒有已到期的活動公告。','No expired event announcements yet.'));
- archivedEvents.appendChild(emptyEvents);
  var scheduledEvents=[{node:voteBlock,end:ends,title:'台中協議意向投票',en:'Taichung agreement poll',date:'2026/12/7–12/13'},{node:tyResult,end:ends,title:'桃園工會投票結果',en:'Taoyuan poll results',date:'2026/11/24'}];
  function archiveEvents(now){
-  scheduledEvents.forEach(function(item){
-   if(!item.node||now<item.end||item.archived)return;
-   item.archived=true;emptyEvents.hidden=true;
-   var wrap=el('details',{class:'v4-archive-event'},'<summary><span><small>'+item.date+' · '+bi('歷史紀錄','Archived')+'</small><strong>'+bi(item.title,item.en)+'</strong></span><span aria-hidden="true">⌄</span></summary>');
-   item.node.classList.add('v4-archived-event');wrap.appendChild(item.node);archivedEvents.appendChild(wrap);
-  });
+  scheduledEvents.forEach(function(item){if(item.node&&now>=item.end){item.node.hidden=true;item.node.style.setProperty('display','none','important');}});
   if(now>=ends){
    var entryResult=$('entry-vote-news-1124');if(entryResult)entryResult.hidden=true;
    var menuVote=document.querySelector('#v4-nav-menu [data-v2-go="vote-stage2-preview"]');
-   if(menuVote&&!menuVote.dataset.archived){menuVote.dataset.archived='1';menuVote.innerHTML=bi('投票歷史資訊','Past voting information')+' ›';}
+   if(menuVote){menuVote.hidden=true;menuVote.style.setProperty('display','none','important');}
    var dues=$('v2-dues-date');if(dues&&!dues.dataset.archived){dues.dataset.archived='1';dues.innerHTML=bi('12/7–12/13 現場繳費場次已結束。下一次繳費時間及地點以工會公告為準。','The Dec 7–13 on-site dues session has ended. Check the union’s notices for the next session.');var fee=dues.closest('.wa-fee-copy');if(fee){['.wa-address','.wa-buttons'].forEach(function(sel){var x=fee.querySelector(sel);if(x)x.hidden=true;});var title=fee.querySelector('h3');if(title)title.innerHTML=bi('📍 下一次繳費場次待公告','📍 Next dues session to be announced');}}
   }
  }
@@ -3277,8 +3265,8 @@ function init(){
  updateToday();setInterval(updateToday,1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)updateToday();});
  var helper=el('section',{class:'v2-block v4-helper'},'<h2>🐵 光光猴小助手</h2><p class="v4-muted">站內知識庫測試版 · 依公開資訊比對回答，非生成式 AI。請勿輸入姓名、工號或個人資料。</p><div class="v4-helper-suggestions"></div><div id="v4-chat-log" role="log" aria-live="polite"></div><form id="v4-chat-form"><input id="v4-chat-input" maxlength="160" placeholder="想問投票、入會、繳費？" autocomplete="off" required><button type="submit">送出</button></form>');
  pages.home.appendChild(helper);helper.id='v4-home-assistant';
- var kb=[{q:'投票時間',keys:/時間|幾點|何時|截止|日期|開放|when|time/i,a:function(){return Date.now()>=ends?'本輪投票已於 12/13 15:00 結束。請查看歷史公告。':'12/7–12/12 11:00–21:00；12/13 11:00–15:00（台灣時間）。'},link:'vote-stage2-preview'},{q:'投票地點',keys:/地點|在哪|怎麼去|導航|地址|where|location/i,a:function(){return '順安福德祠（土地公廟），台中美光二號哨對面、后里中油加油站旁。'},link:'vote-stage2-preview'},{q:'投票要帶什麼',keys:/識別證|帶什麼|資格|誰能|委託|投票|vote|id card/i,a:function(){return '依本站公告，台中美光員工請親自攜帶員工識別證領票，採匿名投票。'},link:'vote-stage2-preview'},{q:'怎麼加入關工',keys:/入會|加入|會員|join|membership/i,a:function(){return '請先填寫關工入會申請，資格與會籍進度以工會公告為準。'},link:'u-affiliated-union'},{q:'會費多少',keys:/繳費|會費|多少錢|現金|收據|dues|fee/i,a:function(){return Date.now()>=ends?'12/7–13 現場繳費場次已結束，後續時段以工會公告為準。':'本次公告為 11、12 月各 NT$50，共 NT$100，現場現金繳納並領取收據。投票與入會繳費為獨立事項。'},link:'u-weekly-announcement'},{q:'RBA 或經濟部寄信',keys:/rba|經濟部|寄信|申訴/i,a:function(){return '行動專區提供 RBA 申訴與經濟部寄信教學，以及自主回報功能。'},link:'outreach'},{q:'工會與協約',keys:/勞權|工會法|團體協約|和平條款|罷工/i,a:function(){return '請參考勞權知識百科的法規原文與說明；個案合法性仍需由專業人士依具體事實判斷。'},link:'rights'}];
- function chat(question){var log=$('v4-chat-log'),user=el('p',{class:'v4-chat-user'});user.textContent=question;log.append(user);var match=kb.find(function(x){return question===x.q})||kb.find(function(x){return x.link==="u-weekly-announcement"&&/繳費|會費|收據|dues|fee/i.test(question)})||kb.find(function(x){return x.keys.test(question)}),answer=el('div',{class:'v4-chat-answer'}),p=el('p');p.textContent=match?match.a():'目前知識庫沒有足夠資訊回答，請查閱最新公告或工會正式說明。';answer.append(p);if(match)answer.append(el('button',{type:'button','data-v2-go':match.link},'查看本站來源 ›'));log.append(answer);log.scrollTop=log.scrollHeight;}
+ var kb=[{q:'投票時間',keys:/時間|幾點|何時|截止|日期|開放|when|time/i,a:function(){return Date.now()>=ends?'本輪投票已於 12/13 15:00 結束。請留意後續公告。':'12/7–12/12 11:00–21:00；12/13 11:00–15:00（台灣時間）。'},link:'vote-stage2-preview'},{q:'投票地點',keys:/地點|在哪|怎麼去|導航|地址|where|location/i,a:function(){return '順安福德祠（土地公廟），台中美光二號哨對面、后里中油加油站旁。'},link:'vote-stage2-preview'},{q:'投票要帶什麼',keys:/識別證|帶什麼|資格|誰能|委託|投票|vote|id card/i,a:function(){return '依本站公告，台中美光員工請親自攜帶員工識別證領票，採匿名投票。'},link:'vote-stage2-preview'},{q:'怎麼加入關工',keys:/入會|加入|會員|join|membership/i,a:function(){return '請先填寫關工入會申請，資格與會籍進度以工會公告為準。'},link:'u-affiliated-union'},{q:'會費多少',keys:/繳費|會費|多少錢|現金|收據|dues|fee/i,a:function(){return Date.now()>=ends?'12/7–13 現場繳費場次已結束，後續時段以工會公告為準。':'本次公告為 11、12 月各 NT$50，共 NT$100，現場現金繳納並領取收據。投票與入會繳費為獨立事項。'},link:'u-weekly-announcement'},{q:'RBA 或經濟部寄信',keys:/rba|經濟部|寄信|申訴/i,a:function(){return '行動專區提供 RBA 申訴與經濟部寄信教學，以及自主回報功能。'},link:'outreach'},{q:'工會與協約',keys:/勞權|工會法|團體協約|和平條款|罷工/i,a:function(){return '請參考勞權知識百科的法規原文與說明；個案合法性仍需由專業人士依具體事實判斷。'},link:'rights'}];
+ function chat(question){var log=$('v4-chat-log'),user=el('p',{class:'v4-chat-user'});user.textContent=question;log.append(user);var match=kb.find(function(x){return question===x.q})||kb.find(function(x){return x.link==="u-weekly-announcement"&&/繳費|會費|收據|dues|fee/i.test(question)})||kb.find(function(x){return x.keys.test(question)}),answer=el('div',{class:'v4-chat-answer'}),p=el('p');p.textContent=match?match.a():'目前知識庫沒有足夠資訊回答，請查閱最新公告或工會正式說明。';answer.append(p);if(match&&!(match.link==='vote-stage2-preview'&&Date.now()>=ends))answer.append(el('button',{type:'button','data-v2-go':match.link},'查看本站來源 ›'));log.append(answer);log.scrollTop=log.scrollHeight;}
  kb.slice(0,5).forEach(function(x){var b=el('button',{type:'button'},x.q);b.onclick=function(){chat(x.q)};helper.querySelector('.v4-helper-suggestions').append(b)});$('v4-chat-form').onsubmit=function(e){e.preventDefault();var q=$('v4-chat-input').value.trim();if(q){chat(q);$('v4-chat-input').value='';}};
  var rights=el('section',{class:'v2-block v4-rights'},'<h2>勞權知識百科</h2><p class="v4-muted">一般法律知識，非個案法律意見；請以法規原文及主管機關解釋為準。</p>');
  var law=[['工會的團結權','工會法第35條禁止雇主因法定工會活動對勞工為特定不利待遇。','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020001'],['團體協約','團體協約法第2條定義團體協約，第6條規範誠信協商義務，第9條涉及締約程序。','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020006'],['和平義務與和平條款','應區分法定義務與契約約定的範圍、期限及效力，不能僅依名稱判斷是否合法。','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020006'],['勞資爭議與罷工','勞資爭議處理法規定調解、仲裁、裁決及爭議行為相關程序；罷工須符合適用法定條件。','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020007'],['不當勞動行為','工會法第35條與勞資爭議處理法的裁決程序可供查閱，個案需依事實與證據判斷。','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020001']];
@@ -3288,7 +3276,7 @@ function init(){
  var groups=[
  ['投票與關工','Voting & union',[['vote-stage2-preview','投票資訊（首頁）','Voting information'],['calendar','活動行事曆','Events calendar'],['news','關工繳費','Union dues'],['join','入會申請與會員進度','Membership'],['./Connected_Union_QA.html','關工 Q&A','Union Q&A']]],
  ['行動與參與','Actions',[['action','我的行動清單','Checklist'],['mm-action-hub','RBA 申訴','RBA grievance'],['mm-moea-action','經濟部寄信','MOEA letter'],['volunteer','志工招募','Volunteer']]],
- ['資訊與宣傳','Information & media',[['articles','新聞及支持文章','News & articles'],['archive','歷史公告','Announcement archive'],['strategy','雙線行動說明','Action overview'],['progress','已達成任務','Milestones'],['media','文宣下載中心','Media downloads'],['rights','勞權知識百科','Labor rights'],['newsletter','猴聲電子報','Monkey Voice']]],
+ ['資訊與宣傳','Information & media',[['articles','新聞及支持文章','News & articles'],['strategy','雙線行動說明','Action overview'],['progress','已達成任務','Milestones'],['media','文宣下載中心','Media downloads'],['rights','勞權知識百科','Labor rights'],['newsletter','猴聲電子報','Monkey Voice']]],
  ['社群與工具','Community & tools',[['letters','未寄出的信','Unsent letters'],['community','社群連結','Community'],['games','小遊戲','Games'],['more','平台工具','Tools'],['faq','常見問答','FAQ'],['v4-home-assistant','光光猴小助手（首頁）','Guardian helper (home)']]]];
  var menuBtn=el('button',{id:'v4-menu-toggle',type:'button','aria-label':'網站選單 / Navigation','aria-expanded':'false','aria-controls':'v4-nav-menu'},'☰');
  var topRow=bar.querySelector('.mm-row'),languageMenu=bar.querySelector('.mm-lang');if(languageMenu)languageMenu.after(menuBtn);else (topRow||bar).appendChild(menuBtn);
@@ -3352,7 +3340,6 @@ const token=()=>{let t=read("token","");if(!t){t=Array.from(crypto.getRandomValu
 async function call(action,data={}){const r=await fetch(api,{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||"網路錯誤");return j}
 const allNotices=()=>notices;
 const active=()=>allNotices().filter(n=>Date.parse(n.published_at)<=Date.now()&&(!n.expires_at||Date.parse(n.expires_at)>Date.now()));
-const expired=()=>allNotices().filter(n=>Date.parse(n.published_at)<=Date.now()&&n.expires_at&&Date.parse(n.expires_at)<=Date.now()).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
 const count=()=>active().filter(n=>!seen.has(n.id)).length;
 const fmt=s=>new Date(s).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Taipei"});
 function badge(){const n=count(),b=$("g3-count");if(b){b.textContent=n>99?"99+":String(n);b.hidden=!n;$("g3-bell").setAttribute("aria-label",n?"通知中心，"+n+" 則未讀":"通知中心")}/* preview badges are displayed only in this page; do not change the installed production app badge */}
@@ -3361,7 +3348,7 @@ async function syncRead(){if(!read("subscribed",false))return;try{const t=token(
 function mark(ids){ids.forEach(i=>seen.add(i));write("read",[...seen]);render();syncRead()}
 function noticeCategory(n){return ["major","event","general"].includes(n.category)?n.category:n.pinned?"major":/投票|繳費|活動|集會|開票|會員大會|vot|event/i.test(n.title)?"event":"general"}
 function list(target,rows,empty){if(!target)return;target.replaceChildren();if(!rows.length){target.append(el("p","",empty));return}for(const n of rows){const b=el("button",seen.has(n.id)?"":"g3-unread");b.type="button";if(n.pinned)b.classList.add("g3-pinned");const t=el("strong"),kind=noticeCategory(n),tag=el("span","v4-notice-tag "+kind,({major:"重大公告",event:"活動提醒",general:"一般消息"})[kind]);t.append(tag);if(String(n.id).startsWith("v4-local-"))t.append(el("span","v4-notice-tag","測試"));if(n.pinned)t.append(el("span","g3-pin-label","置頂"));t.append(document.createTextNode(n.title));b.append(t,el("small","",fmt(n.published_at)+(seen.has(n.id)?" · 已讀":" · 未讀")));b.onclick=()=>openDetail(n);target.append(b)}}
-function render(){badge();list($("g3-inbox"),active(),"目前沒有新公告。");list($("g3-home-list"),active().slice().sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(noticeCategory(b)==="major")-Number(noticeCategory(a)==="major")||Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,3),"目前沒有動態公告。");const archived=$("v4-archive-notices");if(archived){archived.replaceChildren();const old=expired();if(!old.length)archived.append(el("p","v4-muted","目前沒有可讀取的已到期後台公告。"));else for(const n of old){const d=el("details","v4-archive-notice"),summary=el("summary"),label=el("span"),title=el("strong","",n.title),meta=el("small","",fmt(n.published_at)+" · 已歸檔");label.append(meta,title);summary.append(label,el("span","","⌄"));d.append(summary,el("p","v4-notice-body",n.body));const dest=String(n.destination||"");if(dest.startsWith("#")){const go=el("button","g3-btn","前往相關頁面 ↗");go.type="button";go.onclick=()=>window.GuardianV2?.route(dest,{push:true});d.append(go)}else if(dest.startsWith("https://")){const a=el("a","g3-btn","開啟相關連結 ↗");a.href=dest;a.target="_blank";a.rel="noopener noreferrer";d.append(a)}archived.append(d)}}if($("g3-sync"))$("g3-sync").textContent=online?"已同步最新公告":"離線或連線中，顯示本機紀錄"}
+function render(){badge();list($("g3-inbox"),active(),"目前沒有新公告。");list($("g3-home-list"),active().slice().sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(noticeCategory(b)==="major")-Number(noticeCategory(a)==="major")||Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,3),"目前沒有動態公告。");if($("g3-sync"))$("g3-sync").textContent=online?"已同步最新公告":"離線或連線中，顯示本機紀錄"}
 function showDialog(){const entry=$("unionEntryReminder");if(entry&&!entry.hidden)$("unionEntryClose")?.click();if(!$("g3-dialog").open)$("g3-dialog").showModal()}
 function showInbox(){detail=null;$("g3-detail-view").hidden=true;$("g3-inbox-view").hidden=false;showDialog();refresh()}
 function openDetail(n){detail=n;$("g3-inbox-view").hidden=true;$("g3-detail-view").hidden=false;$("g3-detail-title").textContent=n.title;$("g3-detail-meta").textContent=fmt(n.published_at);$("g3-detail").textContent=n.body;$("g3-go").textContent=String(n.destination||"").startsWith("https://")?"開啟相關連結 ↗":"前往相關頁面 ↗";showDialog();mark([n.id])}
@@ -3383,7 +3370,7 @@ function timeline(){const host=$("v2-page-news");if(!host)return;const c=card("g
 function mount(){if(!$("v2-page-home")||!$("mmTopbar"))return;const row=$("mmTopbar").querySelector(".mm-row"),bell=el("button","","");bell.type="button";bell.id="g3-bell";bell.setAttribute("aria-label","通知中心");bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="g3-count" hidden></span>';bell.onclick=showInbox;const lang=row?.querySelector(".mm-lang");if(lang)row.insertBefore(bell,lang);else $("mmTopbar").append(bell);
 const d=el("dialog");d.id="g3-dialog";d.innerHTML='<header><h2 style="color:#ebcc91;font-size:18px;font-weight:800">通知中心</h2><button id="g3-close" type="button" aria-label="關閉">×</button></header><div id="g3-inbox-view" class="g3-card"><p id="g3-sync"></p><div class="g3-controls"><button id="g3-all" type="button">全部標記已讀</button><button id="g3-refresh" type="button">更新</button></div><div id="g3-inbox" class="g3-list"></div><h2 style="margin-top:18px">手機推播</h2><p>自願訂閱，不需要姓名或工號。iPhone 必須先將光光猴守護平台加入主畫面。</p><p>推播會顯示公告標題及內容摘要。如需隱藏鎖定畫面預覽，請至手機系統通知設定調整。</p><div class="g3-controls"><button id="g3-sub" class="g3-primary" type="button">開啟手機推播</button><button id="g3-unsub" type="button">取消訂閱</button></div><p id="g3-status" role="status"></p></div><div id="g3-detail-view" class="g3-card" hidden><h2 id="g3-detail-title"></h2><p id="g3-detail-meta"></p><div id="g3-detail"></div><div class="g3-controls"><button id="g3-back" type="button">返回通知列表</button><button id="g3-go" class="g3-primary" type="button">前往相關頁面 ↗</button></div></div>';
 document.body.append(d);$("g3-close").onclick=()=>d.close();$("g3-all").onclick=()=>mark(active().map(n=>n.id));$("g3-refresh").onclick=refresh;$("g3-sub").onclick=subscribe;$("g3-unsub").onclick=unsubscribe;$("g3-back").onclick=showInbox;$("g3-go").onclick=()=>{const dest=detail?.destination||"#news";if(/^#[a-zA-Z0-9_-]+$/.test(dest)){d.close();window.GuardianV2?.route(dest,{push:true,top:true});return}try{const u=new URL(dest);if(u.protocol!=="https:"||u.username||u.password||!u.hostname)return;window.open(u.href,"_blank","noopener,noreferrer")}catch{}};d.addEventListener("close",()=>{detail=null;bell.focus()});
-const h=card("g3-home-announcements","最新公告"),l=el("div","g3-list");l.id="g3-home-list";h.append(l);const btn=el("button","g3-btn","查看全部通知 ↗");btn.onclick=showInbox;h.append(btn);const historyButton=el("button","g3-btn","歷史公告 ›");historyButton.type="button";historyButton.setAttribute("data-v2-go","archive");h.append(historyButton);const hero=$("u-emergency-hero");if(hero&&hero.parentElement===$("v2-page-home"))hero.after(h);else $("v2-page-home").prepend(h);
+const h=card("g3-home-announcements","最新公告"),l=el("div","g3-list");l.id="g3-home-list";h.append(l);const btn=el("button","g3-btn","查看全部通知 ↗");btn.onclick=showInbox;h.append(btn);const hero=$("u-emergency-hero");if(hero&&hero.parentElement===$("v2-page-home"))hero.after(h);else $("v2-page-home").prepend(h);
 addChecklist();
 addSubscriptionPromo();render();refresh();prep();window.addEventListener("v4-notices-changed",render);setInterval(()=>{if(!document.hidden){const sig=active().map(n=>n.id).join(",");if(sig!==window.__v4ActiveSignature){window.__v4ActiveSignature=sig;render()}}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();syncRead()}});setInterval(()=>{if(!document.hidden)refresh()},60000);navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.type==="notice")refresh()});
 }
