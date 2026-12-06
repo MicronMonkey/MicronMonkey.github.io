@@ -3132,6 +3132,10 @@ function init(){
   var grid=acts.querySelector('.u-cardgrid');
   var line=grid?[].slice.call(grid.children).filter(function(c){return c.querySelector('a[href="https://reurl.cc/WzKNrk"]');})[0]:null;
   if(line&&!line.id)line.id='u-line-group';
+  var threads=el('section',{id:'v4-threads',class:'u-surface u-action-step','aria-labelledby':'v4-threads-title'},'<span class="u-kicker">THREADS · OFFICIAL COMMUNITY</span><h3 id="v4-threads-title" class="text-xl font-black mt-3">'+bi('＠ 自救會官方脆 Threads','＠ Official Threads')+'</h3><p class="u-muted text-sm mt-3">'+bi('追蹤自救會官方帳號，掌握公開消息、活動公告與社群討論。','Follow the official account for public updates, announcements and discussions.')+'</p><p class="u-muted text-sm mt-2">@mutc_fight</p><a class="u-button u-primary w-full mt-5" href="https://www.threads.com/@mutc_fight" target="_blank" rel="noopener noreferrer">'+bi('前往 Threads ↗','Open Threads ↗')+'</a>');
+  (grid||acts).prepend(threads);
+  var communityHeading=acts.querySelector(':scope > .u-kicker');if(communityHeading)communityHeading.innerHTML=bi('社群連結','Community links');
+
   var games=el('section',{id:'v2-games',class:'u-surface u-action-step','aria-labelledby':'v2-games-title'},
    '<span class="u-kicker">'+bi('MINI GAMES · 小遊戲','MINI GAMES')+'</span><h3 class="text-xl font-black mt-3" id="v2-games-title">'+bi('🎮 小遊戲專區','🎮 Mini games')+'</h3>'+
    '<p class="u-muted text-sm mt-3">'+bi('本站原有的小遊戲入口集中在這裡。','The site’s original mini-game links, in one place.')+'</p>'+
