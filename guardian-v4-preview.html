@@ -2797,8 +2797,8 @@ function buildTabs(layout){
  TABS.filter(function(t){return ['home','vote','news','action','more'].includes(t.k);}).sort(function(a,b){return ['home','vote','news','action','more'].indexOf(a.k)-['home','vote','news','action','more'].indexOf(b.k);}).forEach(function(t){
   var b=el('button',{type:'button',class:'v2-tab','data-v2-tab':t.k},t.icon+'<span class="v2-tab-label">'+bi(t.zh,t.en)+'</span>');
   b.addEventListener('click',function(){
-   if(current===t.k){if(location.hash!==tabHash(t.k))history.replaceState({v2:t.k},'',location.pathname+location.search+tabHash(t.k));lastHash=location.hash;window.scrollTo({top:0,behavior:'smooth'});return;}
-   if(t.k==='more'){document.getElementById('v4-menu-toggle').click();return;}show(t.k,null,{push:true});
+   if(t.k==='more'){document.getElementById('v4-menu-toggle').click();return;}if(current===t.k){if(location.hash!==tabHash(t.k))history.replaceState({v2:t.k},'',location.pathname+location.search+tabHash(t.k));lastHash=location.hash;window.scrollTo({top:0,behavior:'smooth'});return;}
+   show(t.k,null,{push:true});
   });
   tabButtons.push(b);nav.appendChild(b);
  });
@@ -3206,7 +3206,7 @@ function init(){
  groups.forEach(function(g){var d=el('details',{},'<summary>'+bi(g[0],g[1])+'<span>⌄</span></summary>');g[2].forEach(function(x){var b=x[0].startsWith('./')?el('a',{href:x[0],target:'_blank',rel:'noopener'},bi(x[1],x[2])+' ↗'):el('button',{type:'button','data-v2-go':x[0]},bi(x[1],x[2])+' ›');d.appendChild(b)});d.addEventListener('toggle',function(){if(d.open)menu.querySelectorAll('details').forEach(function(other){if(other!==d)other.open=false;});});menu.appendChild(d);});
  document.body.appendChild(menu);
  function closeMenu(){menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');}
- function openMenu(){var r=menuBtn.getBoundingClientRect();menu.style.top=Math.min(r.bottom+8,window.innerHeight-120)+'px';menu.hidden=false;menuBtn.setAttribute('aria-expanded','true');}
+ function openMenu(){var r=menuBtn.getBoundingClientRect();menu.style.top=Math.max(10,Math.min(r.bottom+8,window.innerHeight-120))+'px';menu.hidden=false;menuBtn.setAttribute('aria-expanded','true');}
  menuBtn.addEventListener('click',function(){if(menu.hidden)openMenu();else closeMenu();});
  menu.querySelector('.v4-close').addEventListener('click',closeMenu);
  menu.addEventListener('click',function(e){if(e.target.closest('[data-v2-go],a'))closeMenu();});
