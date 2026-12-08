@@ -1,0 +1,50 @@
+(() => {
+'use strict';
+const languages=[
+['zh-Hant','🇹🇼','繁體中文'],['zh-Hans','🇨🇳','简体中文'],['en','🇺🇸','English'],['ja','🇯🇵','日本語'],['ko','🇰🇷','한국어'],['hi','🇮🇳','हिन्दी']];
+const U={
+'zh-Hant':['語言','分享本期','本期文章目錄','閱讀進度','繼續上次閱讀','分享本篇 ↗','已複製連結','複製文章連結','載入翻譯中…','翻譯載入失敗，請重試。','猴聲 MONKEY VOICE｜創刊號・延伸閱讀','本期導覽','回到頁首','不同意84.6%，同意15.2%，廢票0.2%','實際分潤比較表，可橫向捲動','比較表，可橫向捲動','猴聲創刊號：台中協議意向投票、事件時間線、事實查證與勞權知識。'],
+'zh-Hans':['语言','分享本期','本期文章目录','阅读进度','继续上次阅读','分享本篇 ↗','已复制链接','复制文章链接','正在加载翻译…','翻译加载失败，请重试。','猴声 MONKEY VOICE｜创刊号・延伸阅读','本期导航','回到页首','不同意84.6%，同意15.2%，废票0.2%','实际分润比较表，可横向滚动','比较表，可横向滚动','猴声创刊号：台中协议意向投票、事件时间线、事实查证与劳权知识。'],
+'en':['Language','Share this issue','Contents','Reading progress','Resume reading','Share article ↗','Link copied','Copy article link','Loading translation…','Could not load translation. Please try again.','MONKEY VOICE | Inaugural issue · Extended reading','Issue navigation','Back to top','84.6% oppose, 15.2% agree, 0.2% invalid','Actual profit-sharing comparison, scroll horizontally','Comparison table, scroll horizontally','Monkey Voice inaugural issue: Taichung opinion vote, timeline, fact check and labor rights.'],
+'ja':['言語','今号を共有','目次','読了率','前回の続きを読む','記事を共有 ↗','リンクをコピーしました','記事リンクをコピー','翻訳を読み込み中…','翻訳を読み込めませんでした。再試行してください。','MONKEY VOICE｜創刊号・関連記事','今号のナビゲーション','ページ先頭へ','反対84.6%、賛成15.2%、無効0.2%','実際の利益分配の比較表、横スクロールできます','比較表、横スクロールできます','創刊号：台中の意向投票、年表、ファクトチェックと労働権。'],
+'ko':['언어','이번 호 공유','목차','읽기 진행률','이어서 읽기','기사 공유 ↗','링크가 복사되었습니다','기사 링크 복사','번역 로딩 중…','번역을 불러오지 못했습니다. 다시 시도하세요.','MONKEY VOICE｜창간호 · 연계 자료','이번 호 탐색','맨 위로','반대 84.6%, 찬성 15.2%, 무효 0.2%','실제 이익 배분 비교표, 가로 스크롤 가능','비교표, 가로 스크롤 가능','창간호: 타이중 의견 투표, 연표, 사실 확인 및 노동권.'],
+'hi':['भाषा','यह अंक साझा करें','विषय-सूची','पढ़ने की प्रगति','पढ़ना जारी रखें','लेख साझा करें ↗','लिंक कॉपी हो गया','लेख का लिंक कॉपी करें','अनुवाद लोड हो रहा है…','अनुवाद लोड नहीं हुआ। फिर कोशिश करें।','MONKEY VOICE｜प्रथम अंक · अतिरिक्त लेख','अंक का नेविगेशन','ऊपर जाएँ','84.6% विरोध, 15.2% सहमति, 0.2% अमान्य','वास्तविक लाभ-साझेदारी तुलना, क्षैतिज स्क्रॉल करें','तुलना तालिका, क्षैतिज स्क्रॉल करें','प्रथम अंक: ताइचुंग राय मतदान, घटनाक्रम, तथ्य जाँच और श्रम अधिकार।']};
+const extra={
+'en':{'TAICHUNG OPINION VOTE':'TAICHUNG OPINION VOTE','01 · Compensation':'01 · Compensation','02 · Bargaining':'02 · Bargaining','03 · Freedom':'03 · Freedom'},
+'ja':{'TAICHUNG OPINION VOTE':'台中意向投票','01 · Compensation':'01 · 報酬','02 · Bargaining':'02 · 交渉','03 · Freedom':'03 · 自由','Actual employee profit-sharing rates and approved amounts':'実際の従業員利益分配率と承認額','General civil agreement vs. collective agreement':'一般協定と団体協約','01 · Freedom of Association':'01 · 団結権','02 · Collective Bargaining':'02 · 団体交渉権','03 · Collective Action':'03 · 団体行動権','01 · Membership':'01 · 組合加入','02 · Opinion Vote':'02 · 意向投票','03 · Stay Informed':'03 · 最新情報'},
+'ko':{'TAICHUNG OPINION VOTE':'타이중 의견 투표','01 · Compensation':'01 · 보상','02 · Bargaining':'02 · 교섭','03 · Freedom':'03 · 자유','Actual employee profit-sharing rates and approved amounts':'실제 직원 이익 배분율 및 승인 금액','General civil agreement vs. collective agreement':'일반 협약과 단체협약','01 · Freedom of Association':'01 · 단결권','02 · Collective Bargaining':'02 · 단체교섭권','03 · Collective Action':'03 · 단체행동권','01 · Membership':'01 · 가입','02 · Opinion Vote':'02 · 의견 투표','03 · Stay Informed':'03 · 최신 정보'},
+'hi':{'TAICHUNG OPINION VOTE':'ताइचुंग राय मतदान','01 · Compensation':'01 · पारिश्रमिक','02 · Bargaining':'02 · वार्ता','03 · Freedom':'03 · स्वतंत्रता','Actual employee profit-sharing rates and approved amounts':'वास्तविक कर्मचारी लाभ-साझेदारी दर और स्वीकृत राशि','General civil agreement vs. collective agreement':'सामान्य और सामूहिक समझौता','01 · Freedom of Association':'01 · संगठन का अधिकार','02 · Collective Bargaining':'02 · सामूहिक वार्ता','03 · Collective Action':'03 · सामूहिक कार्रवाई','01 · Membership':'01 · सदस्यता','02 · Opinion Vote':'02 · राय मतदान','03 · Stay Informed':'03 · नवीनतम जानकारी'}};
+const main=document.querySelector('main'), picker=document.getElementById('mv-language'), status=document.getElementById('status'), select=document.getElementById('mv-lang-select');
+if(!main||!picker||!select)return;
+let lang='zh-Hant', map={}, seq=0;
+const supported=c=>languages.some(x=>x[0]===c);
+const storage='mm.portal.lang', progressKey='guardian-v4-mv01-progress';
+function detect(){const q=new URLSearchParams(location.search).get('lang');if(supported(q))return q;try{const p=localStorage.getItem(storage);if(supported(p))return p}catch{}for(const l of navigator.languages||[navigator.language||'']){const n=l.toLowerCase();if(/^zh-(cn|sg|my|hans)/.test(n))return 'zh-Hans';if(n.startsWith('zh'))return 'zh-Hant';for(const k of ['en','ja','ko','hi'])if(n.startsWith(k))return k;}return 'zh-Hant'}
+languages.forEach(([code,flag,name])=>{const o=document.createElement('option');o.value=code;o.textContent=flag+' '+name;select.append(o)});
+picker.hidden=false;
+const walk=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,{acceptNode(n){return n.parentElement.closest('#mv-language,#status,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+const originals=[];for(let n=walk.nextNode();n;n=walk.nextNode())if(n.nodeValue.trim())originals.push([n,n.nodeValue]);
+const attrKeys=['本期導覽','回到頁首','不同意84.6%，同意15.2%，廢票0.2%','實際分潤比較表，可橫向捲動','比較表，可橫向捲動'];
+const attrs=[...main.querySelectorAll('[aria-label]')].filter(e=>attrKeys.includes(e.getAttribute('aria-label'))).map(e=>[e,e.getAttribute('aria-label')]);
+const progress=document.createElement('div');progress.id='mv4-progress';progress.setAttribute('aria-hidden','true');document.body.append(progress);
+const toc=document.createElement('nav');toc.id='mv4-toc';toc.innerHTML='<strong id="mv4-toc-title"></strong><p id="mv4-pct"></p><button type="button" id="mv4-resume" hidden></button><ol></ol>';
+const first=main.querySelector('section');if(first)first.before(toc);else main.prepend(toc);
+const title=document.getElementById('mv4-toc-title'), pct=document.getElementById('mv4-pct'), resume=document.getElementById('mv4-resume');
+const headings=[...main.querySelectorAll('h2,h3')].filter(h=>!h.closest('#mv4-toc'));
+function headingLabel(h){const c=h.cloneNode(true);c.querySelectorAll('small[lang="en"],.en').forEach(x=>x.remove());return c.textContent.trim()}
+function shareUrl(hash){const u=new URL(location.href);u.searchParams.set('lang',lang);u.hash=hash||'';return u.href}
+async function share(url,label,element,button){try{if(navigator.share){await navigator.share({title:label,url});}else if(navigator.clipboard){await navigator.clipboard.writeText(url);element.textContent=U[lang][6];if(button)setTimeout(()=>{element.textContent=U[lang][5]},2200);}else prompt(U[lang][7],url)}catch(e){if(e.name!=='AbortError')prompt(U[lang][7],url)}}
+const items=headings.map((h,i)=>{if(!h.id)h.id='mv4-article-'+(i+1);h.classList.add('mv4-anchor');const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;li.append(a);toc.querySelector('ol').append(li);const b=document.createElement('button');b.type='button';b.className='mv4-share';b.onclick=()=>share(shareUrl(h.id),headingLabel(h),b,true);h.after(b);return {h,a,b}});
+let saved=0;try{saved=Number(localStorage.getItem(progressKey))||0}catch{}
+if(saved>1&&saved<100&&!location.hash){resume.hidden=false;resume.onclick=()=>window.scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*saved/100,behavior:'smooth'})}
+function update(){const max=document.documentElement.scrollHeight-innerHeight;const n=max>0?Math.max(0,Math.min(100,Math.round(scrollY/max*100))):0;progress.style.width=n+'%';pct.textContent=U[lang][3]+' '+n+'%';if(n>0)try{localStorage.setItem(progressKey,String(n))}catch{}}
+function render(){const u=U[lang];const foreign=!lang.startsWith('zh-');document.documentElement.lang=lang;document.body.classList.toggle('mv-foreign',foreign);document.body.dataset.mvLang=lang;
+for(const [node,raw] of originals){const key=raw.trim(),t=map[key]??extra[lang]?.[key]??key;node.nodeValue=raw.replace(key,t)}
+for(const [e,original] of attrs)e.setAttribute('aria-label',u[11+attrKeys.indexOf(original)]);
+select.setAttribute('aria-label',u[0]);document.getElementById('mv-lang-label').textContent=u[0];select.value=lang;document.title=u[10];const desc=document.querySelector('meta[name="description"]');if(desc)desc.content=u[16];
+document.getElementById('share').textContent=u[1];title.textContent=u[2];resume.textContent=u[4]+' · '+saved+'%';
+for(const {h,a,b} of items){a.textContent=headingLabel(h);b.textContent=u[5]}update();}
+const cache=new Map();async function change(code,persist=true){if(!supported(code))return;const id=++seq;select.disabled=true;status.textContent=U[code][8];try{let data={};if(code!=='zh-Hant'){if(cache.has(code))data=cache.get(code);else{const res=await fetch('./monkey-voice-i18n/'+code+'.json?v=20261208');if(!res.ok)throw Error('HTTP '+res.status);data=await res.json();if(Object.keys(data).length!==387)throw Error('Incomplete translation');cache.set(code,data)}}if(id!==seq)return;lang=code;map=data;render();status.textContent='';if(persist){try{localStorage.setItem(storage,code)}catch{}const u=new URL(location.href);u.searchParams.set('lang',code);history.replaceState(null,'',u)}}catch(e){if(id===seq){status.textContent=U[code][9];select.value=lang;}}finally{if(id===seq)select.disabled=false}}
+select.addEventListener('change',()=>change(select.value));document.getElementById('share').addEventListener('click',()=>share(shareUrl(),document.title,status,false));addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
+render();const initial=detect();if(initial!=='zh-Hant')change(initial,false);if(location.hash){requestAnimationFrame(()=>{try{const h=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(h)h.scrollIntoView()}catch{}})}
+})();
