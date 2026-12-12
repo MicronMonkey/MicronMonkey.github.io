@@ -2454,7 +2454,7 @@ function portalNavigateTo(id){requestAnimationFrame(()=>requestAnimationFrame(()
   close();
   if(typeof openVolunteerSignup==='function')openVolunteerSignup();
  });
- const first=document.getElementById("voteFirstEntry");function showOriginal(){if(first.open)first.close();dialog.hidden=false;previousFocus=document.activeElement;focusTarget.focus();}first.addEventListener("cancel",e=>{e.preventDefault();showOriginal()});document.getElementById("voteFirstNext").addEventListener("click",showOriginal);first.showModal();
+ const first=document.getElementById("voteFirstEntry");function showOriginal(){if(first.open)first.close();dialog.hidden=false;previousFocus=document.activeElement;focusTarget.focus();}first.addEventListener("cancel",e=>{e.preventDefault();showOriginal()});document.getElementById("voteFirstNext").addEventListener("click",showOriginal);if(Date.now()<Date.parse("2026-12-13T15:00:00+08:00"))first.showModal();else showOriginal();
 })();
 </script>
 
