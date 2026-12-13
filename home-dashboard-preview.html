@@ -3982,6 +3982,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var VOTE_START='2026-12-07T11:00:00+08:00',VOTE_END='2026-12-13T15:00:00+08:00';
 var MAP='https://maps.app.goo.gl/oTiLH4kydrWMSQkv7?g_st=ic';
 var FACT='https://save-micron-worker.github.io/micron_is_fighting/index.html';
+var KPI_GOAL=11000;/* 關工追蹤目標人數（進度條分母） */
 var HS_REF='https://save-micron-worker.github.io/micron_is_fighting/hunger-strike.html';/* 外部參考：2026 全球絕食行動比較（首頁絕食鐘下方） */
 var THREADS='https://www.threads.com/@mutc_fight';
 var PLACE=['順安福德祠（土地公廟）','Shun’an Fude Temple'];
@@ -4173,6 +4174,8 @@ function kpiBlock(join){
 function syncKpi(){
  function num(id,re){var n=$(id);return n?(n.textContent.trim().match(re)||[''])[0]:'';}
  var c=num('affiliatedUnionCombinedCount',/^[0-9][0-9,]*/),p=num('affiliatedUnionTargetPercent',/^[0-9.]+/),o=num('otherApplicationsCount',/^[0-9][0-9,]*/);
+ /* 百分比直接由人數算（舊程式要等已移除的進度條元素才會更新百分比，所以不能只靠它） */
+ var cn=Number(String(c).replace(/,/g,''));if(cn>0)p=(cn/KPI_GOAL*100).toFixed(1);
  [].forEach.call(document.querySelectorAll('[data-kpi]'),function(e){var k=e.getAttribute('data-kpi');
   if(k==='count')e.textContent=c||'—';else if(k==='pct')e.textContent=(p||'—')+'%';else if(k==='other')e.textContent=o||'—';else if(k==='fill')e.style.width=Math.min(100,Number(p)||0)+'%';});
 }
