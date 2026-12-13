@@ -41,7 +41,8 @@
      outreach 歷史行動與資料。
 
    其他交接重點
-     • 本檔＝正式站 index.html 的內容＋預覽頁的修改；預覽頁確認後再一次套用到 index.html。
+     • 正式站 index.html 與預覽頁 home-dashboard-preview.html 內容相同（預覽頁只多一行 noindex，不給搜尋引擎收錄）。
+       修改流程：先改預覽頁並確認，再把同樣的修改套用到 index.html；只改設定區時，兩個檔案的這一段都要改。
      • 首頁儀表板程式在 <script id="home-dashboard">；進站看板每次進站都會跳出，緊急公告會放在看板最上方。
      • 已沒有入口的舊分頁會在載入時移除，清單在程式裡的 var GONE（舊連結會自動導向新頁面）。
      • 上線：推送到 GitHub 的 main 分支後，GitHub Pages 約 1 分鐘內更新。
