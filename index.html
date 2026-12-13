@@ -2825,10 +2825,7 @@ function buildHeader(shell){
   stats.appendChild(a);stats.appendChild(b);stats.setAttribute('aria-label','瀏覽人數 / Page views');
   bar.appendChild(stats);/* 頂部 4 個常用入口：外部查核站、官方 Threads、自救會 LINE 群、猴聲電子報 */var quick=el('div',{class:'top-links mm-top-chips'},'<a class="mm-chip mm-chip-hot" href="https://save-micron-worker.github.io/micron_is_fighting/index.html?utm_source=micronmonkey&utm_medium=home-top" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔎</span>'+bi('謠言查核・大事記','Fact checks · timeline')+'<i aria-hidden="true">↗</i></a><a class="mm-chip" href="https://www.threads.com/@mutc_fight" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">＠</span>'+bi('官方 Threads','Official Threads')+'<i aria-hidden="true">↗</i></a><a class="mm-chip" href="https://reurl.cc/WzKNrk" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">💬</span>'+bi('自救會 LINE 群','LINE group')+'<i aria-hidden="true">↗</i></a><button type="button" class="mm-chip" data-v2-go="newsletter"><span aria-hidden="true">🐵</span>'+bi('猴聲電子報','Monkey Voice')+'<i aria-hidden="true">›</i></button>');stats.after(quick);var oldShare=bar.querySelector('.mm-share a[data-net="threads"]');if(oldShare)oldShare.hidden=true;
  }
- var refreshButton=el('button',{type:'button',class:'v2-refresh-button','aria-label':'重新整理網頁 / Reload page'},'↻ '+bi('重新整理','Refresh'));
- refreshButton.style.cssText='margin:5px 10px 8px auto;padding:7px 12px;border-radius:10px;border:1px solid #657487;background:#253444;color:#f7d294;font-size:12px;font-weight:800;cursor:pointer';
- refreshButton.addEventListener('click',function(){var u=new URL(location.href);u.searchParams.set('refresh',Date.now().toString());location.replace(u.toString());});
- bar.appendChild(refreshButton);
+ /* 「重新整理」按鈕已移除（可下拉重新整理） */
  chipsEl=el('nav',{class:'v2-chips',id:'v2-chips','aria-label':'本頁區塊 / On this page'});chipsEl.hidden=true;
  bar.appendChild(chipsEl);
  if(window.ResizeObserver)new ResizeObserver(syncSticky).observe(bar);
@@ -2841,7 +2838,7 @@ function buildHeader(shell){
 /* ---------------- tab bar ---------------- */
 function buildTabs(layout){
  var nav=el('nav',{id:'v2-tabbar',class:'v2-tabbar','aria-label':'主要分頁 / Main sections'});
- TABS.filter(function(t){return ['home','news','action','articles','community'].includes(t.k);}).sort(function(a,b){return ['home','news','action','articles','community'].indexOf(a.k)-['home','news','action','articles','community'].indexOf(b.k);}).forEach(function(t){
+ TABS.filter(function(t){return ['home','news','articles','community'].includes(t.k);}).sort(function(a,b){return ['home','news','articles','community'].indexOf(a.k)-['home','news','articles','community'].indexOf(b.k);}).forEach(function(t){
   var b=el('button',{type:'button',class:'v2-tab','data-v2-tab':t.k},t.icon+'<span class="v2-tab-label">'+bi(t.zh,t.en)+'</span>');
   b.addEventListener('click',function(){
    if(t.k==='more'){document.getElementById('v4-menu-toggle').click();return;}if(current===t.k){if(location.hash!==tabHash(t.k))history.replaceState({v2:t.k},'',location.pathname+location.search+tabHash(t.k));lastHash=location.hash;window.scrollTo({top:0,behavior:'smooth'});return;}
@@ -3300,9 +3297,9 @@ function init(){
 
  var groups=[
  ['投票與關工','Voting & union',[['vote-stage2-preview','投票資訊（首頁）','Voting information'],['calendar','活動行事曆','Events calendar'],['news','關工繳費','Union dues'],['join','入會申請與會員進度','Membership'],['./Connected_Union_QA.html','關工 Q&A','Union Q&A']]],
- ['行動與參與','Actions',[['action','我的行動清單','Checklist'],['volunteer','志工招募','Volunteer']]],
+ ['行動與參與','Actions',[['volunteer','志工招募','Volunteer'],['letters','未寄出的信','Unsent letters']]],
  ['資訊與宣傳','Information & media',[['https://save-micron-worker.github.io/micron_is_fighting/index.html','2026 台灣美光勞資爭議：謠言查核、訴求與大事記','Fact checks, demands & timeline'],['articles','新聞及支持文章','News & articles'],['strategy','雙線行動說明','Action overview'],['progress','已達成任務','Milestones'],['media','文宣下載中心','Media downloads'],['rights','勞權知識百科','Labor rights'],['newsletter','猴聲電子報','Monkey Voice']]],
- ['社群與工具','Community & tools',[['letters','未寄出的信','Unsent letters'],['community','社群連結','Community'],['games','小遊戲','Games'],['more','平台工具','Tools'],['faq','常見問答','FAQ'],['v4-home-assistant','光光猴小助手（首頁）','Guardian helper (home)'],['outreach','歷史行動與資料','Past actions & records']]]];
+ ['社群與工具','Community & tools',[['community','社群連結','Community'],['games','小遊戲','Games'],['more','平台工具','Tools'],['faq','常見問答','FAQ'],['v4-home-assistant','光光猴小助手（首頁）','Guardian helper (home)'],['outreach','歷史行動與資料','Past actions & records']]]];
  var menuBtn=el('button',{id:'v4-menu-toggle',type:'button','aria-label':'網站選單 / Navigation','aria-expanded':'false','aria-controls':'v4-nav-menu'},'☰');
  var topRow=bar.querySelector('.mm-row'),languageMenu=bar.querySelector('.mm-lang');if(languageMenu)languageMenu.after(menuBtn);else (topRow||bar).appendChild(menuBtn);
  var menu=el('nav',{id:'v4-nav-menu',hidden:'','aria-label':'網站分類 / Site sections'},'<div class="v4-menu-head"><strong>'+bi('網站導覽','Navigation')+'</strong><button type="button" aria-label="Close" class="v4-close">×</button></div><button type="button" class="v4-menu-home" data-v2-go="home">'+bi('首頁','Home')+' →</button>');
