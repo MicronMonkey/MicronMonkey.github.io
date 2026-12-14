@@ -2101,6 +2101,13 @@ body:not([data-v2-tab="home"]) #mmTopbar .mm-top-chips{display:none!important}
 .rs-gallery>*{flex:0 0 72%!important;scroll-snap-align:start}
 </style>
 <style id="dash-alerts-css">
+/* 首頁開票結果：縮成一列（標籤＋標題＋按鈕），摘要收起 */
+body.dash-on #mode0Container #v2-page-home #dash-alerts.dash-alerts{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:0 0 10px!important}
+html body #v2-page-home #dash-alerts .dash-alert-headline{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'tag btn' 'title btn';align-items:center;column-gap:10px;row-gap:3px;padding:9px 12px;border-radius:12px;border-width:1px;box-shadow:none}
+html body #v2-page-home #dash-alerts .dash-alert-headline .dash-alert-tag{grid-area:tag;justify-self:start;font-size:10.5px;padding:1px 7px}
+html body #v2-page-home #dash-alerts .dash-alert-headline h3{grid-area:title;margin:0!important;font-size:14px!important;line-height:1.35!important;font-weight:850}
+html body #v2-page-home #dash-alerts .dash-alert-headline p{display:none}
+html body #v2-page-home #dash-alerts .dash-alert-headline .dash-alert-btn{grid-area:btn;margin:0;min-height:34px;padding:5px 11px;font-size:12px;white-space:nowrap}
 #dash-survey-home{margin-bottom:12px}
 .dash-survey{padding:16px 16px 15px;border-radius:16px;border:2px solid #b794f6;background:linear-gradient(135deg,#3d2670,#1f1638);color:#f1eaff;box-shadow:0 8px 26px #9f7aea40}
 .dash-survey-when{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#c4a5ff;color:#1e1236;font-size:13px;font-weight:900;letter-spacing:.03em}
