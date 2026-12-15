@@ -4272,6 +4272,36 @@ function resultsHTML(P){
   return '<div class="dash-rq"><h4>'+B(q.title)+'</h4>'+q.options.map(function(o){var pc=o.pct!=null?o.pct:tot?Math.round(o.n/tot*1000)/10:0;return '<div class="dash-ro'+(+o.n===max?' is-top':'')+'"><div class="dash-ro-row"><span>'+B(o.label)+'</span><b>'+fmtN(o.n)+' '+bi('票','votes')+' · '+pc+'%</b></div><div class="dash-ro-bar"><i style="width:'+pc+'%"></i></div></div>';}).join('')+(q.invalid!=null?'<small>'+bi('廢票','Invalid')+' '+fmtN(q.invalid)+'</small>':'')+'</div>';}).join('')+'</div>';
 }
 
+/* ---------- 進站第一層：會員大會影片（每天一次；關掉後才開第二層進站看板） ---------- */
+var VIDEO_ENTRY={src:'assets/meeting-v5-final-0114.mp4',poster:'assets/meeting-v5-final-0114-poster.jpg',key:'mm-video-entry-0114-seen'};
+function buildVideoEntry(next){
+ var today=twKey(Date.now()),seen=null;
+ try{seen=localStorage.getItem(VIDEO_ENTRY.key);}catch(e){}
+ if(seen===today||/[?&]novideo\b/.test(location.search)){next();return;}
+ if(!document.getElementById('dash-video-entry-css')){var st=document.createElement('style');st.id='dash-video-entry-css';st.textContent=
+  '#dash-video-entry{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 16px);padding:0;border:1px solid #3d4d5d;border-radius:18px;background:#141c24;color:#e9eef5;overflow:hidden}'+
+  '#dash-video-entry::backdrop{background:rgba(5,9,14,.88);backdrop-filter:blur(3px)}'+
+  '#dash-video-entry .dve-in{display:flex;flex-direction:column;gap:10px;padding:12px;max-height:calc(100dvh - 18px);box-sizing:border-box}'+
+  '#dash-video-entry .dve-top{display:flex;align-items:center;justify-content:space-between;gap:8px}'+
+  '#dash-video-entry .dve-top h2{font-size:17px!important;font-weight:850;margin:0!important;color:#f3d79c}'+
+  '#dash-video-entry .dve-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #3d4d5d;background:#1e2a35;color:#cfd8e1;font-size:20px;line-height:1;cursor:pointer}'+
+  '#dash-video-entry video{display:block;width:100%;height:auto;max-height:calc(100dvh - 150px);aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:12px;min-height:0}'+
+  '#dash-video-entry .dve-done{flex:none;min-height:46px;font-size:15px}';
+  document.head.appendChild(st);}
+ var d=el('dialog',{id:'dash-video-entry','aria-labelledby':'dash-video-entry-title'},
+  '<div class="dve-in"><div class="dve-top"><h2 id="dash-video-entry-title">🎬 '+bi('1/10 會員大會說明','Jan 10 general meeting')+'</h2><button type="button" class="dve-x" aria-label="關閉">×</button></div>'+
+  '<video src="'+VIDEO_ENTRY.src+'" poster="'+VIDEO_ENTRY.poster+'" controls playsinline autoplay muted preload="metadata"></video>'+
+  '<button type="button" class="dash-btn dash-btn-primary dash-btn-block dve-done">'+bi('我已觀看','I\'ve watched it')+'</button></div>');
+ document.body.appendChild(d);
+ var v=d.querySelector('video'),done=false;
+ function close(){if(done)return;done=true;try{localStorage.setItem(VIDEO_ENTRY.key,today);}catch(e){}try{v.pause();}catch(e){}if(d.open)d.close();d.remove();next();}
+ d.querySelector('.dve-x').addEventListener('click',close);
+ d.querySelector('.dve-done').addEventListener('click',close);
+ d.addEventListener('cancel',function(e){e.preventDefault();close();});
+ try{d.showModal();}catch(e){next();return;}
+ try{var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+}
+
 /* ---------- 進站看板：每次進站顯示一個畫面（取代原本 3 層） ---------- */
 function voteCountHTML(now){
  var n=Math.max(0,Math.ceil((t(VOTE_END)-now)/1000)),v=[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60];
@@ -4387,7 +4417,8 @@ function mount(){
  buildDuesPage();buildRibbonPage();
  watchKpi();tickProtest();setInterval(tickProtest,1000);
  /* 進站看板：每次進站都會跳出（網址加 ?noentry 可略過，方便測試） */
- if(!/[?&]noentry\b/.test(location.search))buildEntry();
+ /* 第一層：1/10 會員大會影片（每天出現一次，按 X 或「我已觀看」就關掉並進到第二層進站看板） */
+ if(!/[?&]noentry\b/.test(location.search))buildVideoEntry(buildEntry);
  [].slice.call(home.children).forEach(function(c){if(order.indexOf(c)<0&&!c.children.length&&!c.textContent.trim())c.remove();});
  [].slice.call(home.children).forEach(function(c){if(order.indexOf(c)<0)c.hidden=true;});
  document.addEventListener('click',function(e){if(e.target.closest('[data-dash-subscribe]')){var b=$('g3-home-sub');if(b)b.click();}});
