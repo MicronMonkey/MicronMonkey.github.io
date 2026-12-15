@@ -2114,6 +2114,8 @@ html body #v2-page-home #dash-alerts .dash-alert-headline .dash-alert-btn{grid-a
 .dash-survey p{margin:0!important;font-size:13.5px!important;line-height:1.55;color:#e4d9fb}
 .dash-survey-btn{display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:46px;padding:8px 14px;border-radius:12px;background:#b794f6;color:#1e1236!important;font-weight:900;font-size:16px;text-decoration:none}
 .dash-survey-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dash-survey-video{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #b794f6;background:transparent;color:#f1eaff;font-weight:850;font-size:15px;cursor:pointer;font-family:inherit}
+.dash-survey-video:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .dash-survey-entry{padding:11px 12px;border-radius:12px;margin-bottom:8px}
 .dash-survey-entry h3{font-size:17px!important;margin:6px 0 2px!important}
 .dash-survey-entry p{font-size:12px!important;line-height:1.45}
@@ -4261,7 +4263,7 @@ function alertHTML(a,compact){
 }
 function surveyHTML(now,compact){
  var S=CFG.survey;if(!S||(S.start&&now<t(S.start))||(S.end&&now>=t(S.end)))return '';
- return '<section class="dash-survey'+(compact?' dash-survey-entry':'')+'" aria-label="出席意向調查"><span class="dash-survey-when">📋 '+B(S.when)+'</span><h3>'+B(S.title)+'</h3><p>'+B(S.body)+'</p><a class="dash-survey-btn" href="'+S.href+'" target="_blank" rel="noopener">'+B(S.cta)+' ↗</a></section>';
+ return '<section class="dash-survey'+(compact?' dash-survey-entry':'')+'" aria-label="出席意向調查"><span class="dash-survey-when">📋 '+B(S.when)+'</span><h3>'+B(S.title)+'</h3><p>'+B(S.body)+'</p><a class="dash-survey-btn" href="'+S.href+'" target="_blank" rel="noopener">'+B(S.cta)+' ↗</a>'+(compact?'':'<button type="button" class="dash-survey-video" data-video-entry>▶ '+bi('影片懶人包','Video explainer')+'</button>')+'</section>';
 }
 function buildSurvey(){var h=surveyHTML(Date.now(),false);if(!h)return null;var w=el('div',{id:'dash-survey-home'},h);return w;}
 function buildAlerts(){var list=activeAlerts(Date.now());if(!list.length)return null;return el('section',{id:'dash-alerts',class:'dash-alerts','aria-label':'緊急公告 / Urgent notices'},list.map(function(a){return alertHTML(a,false);}).join(''));}
@@ -4278,6 +4280,13 @@ function buildVideoEntry(next){
  var today=twKey(Date.now()),seen=null;
  try{seen=localStorage.getItem(VIDEO_ENTRY.key);}catch(e){}
  if(seen===today||/[?&]novideo\b/.test(location.search)){next();return;}
+ openVideoEntry(next,true);
+}
+/* 首頁「影片懶人包」按鈕：隨時重看，關掉後留在原頁面 */
+document.addEventListener('click',function(e){if(e.target.closest('[data-video-entry]'))openVideoEntry(function(){},false);});
+function openVideoEntry(next,markSeen){
+ var today=twKey(Date.now());
+ if(document.getElementById('dash-video-entry'))return;
  if(!document.getElementById('dash-video-entry-css')){var st=document.createElement('style');st.id='dash-video-entry-css';st.textContent=
   '#dash-video-entry{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 16px);padding:0;border:1px solid #3d4d5d;border-radius:18px;background:#141c24;color:#e9eef5;overflow:hidden}'+
   '#dash-video-entry::backdrop{background:rgba(5,9,14,.88);backdrop-filter:blur(3px)}'+
@@ -4294,11 +4303,12 @@ function buildVideoEntry(next){
   '<button type="button" class="dash-btn dash-btn-primary dash-btn-block dve-done">'+bi('我已觀看','I\'ve watched it')+'</button></div>');
  document.body.appendChild(d);
  var v=d.querySelector('video'),done=false;
- function close(){if(done)return;done=true;try{localStorage.setItem(VIDEO_ENTRY.key,today);}catch(e){}try{v.pause();}catch(e){}if(d.open)d.close();d.remove();next();}
+ function close(){if(done)return;done=true;if(markSeen){try{localStorage.setItem(VIDEO_ENTRY.key,today);}catch(e){}}try{v.pause();}catch(e){}if(d.open)d.close();d.remove();next();}
  d.querySelector('.dve-x').addEventListener('click',close);
  d.querySelector('.dve-done').addEventListener('click',close);
  d.addEventListener('cancel',function(e){e.preventDefault();close();});
  try{d.showModal();}catch(e){next();return;}
+ if(!markSeen)v.muted=false; /* 使用者自己點按鈕打開時，直接有聲音播放 */
  try{var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
 }
 
