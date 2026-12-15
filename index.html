@@ -480,7 +480,7 @@ body.emergency-active #u-emergency-hero{min-height:290px!important}
 #mode0Container .u-legal-inside details{margin:12px 0}#mode0Container .u-legal-inside details summary{font-size:calc(14px - 1pt)}
 #mode0Container .u-legal-inside .u-details-body{font-size:calc(13px - 1pt)}
 #volunteerModal{position:fixed;z-index:120;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}
-#volunteerModal.is-open{display:flex}#volunteerModal{z-index:3000!important;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important}#volunteerModal .vol-dialog{height:auto!important;max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:0}#volunteerModal iframe{min-height:0;height:calc(100dvh - 130px);max-height:820px}#volunteerModal .vol-toolbar{flex-shrink:0;position:sticky;top:0;z-index:2}#volunteerModal .vol-toolbar button{font-size:15px;padding:9px 14px;background:#c0392b}#volunteerModal .vol-dialog{background:#111821;border:1px solid #697482;border-radius:18px;overflow:hidden;width:min(740px,100%);height:min(92vh,920px);display:flex;flex-direction:column;box-shadow:0 25px 70px rgba(0,0,0,.48)}
+#volunteerModal.is-open{display:flex}#volunteerModal{z-index:3000!important;padding:16px!important;overscroll-behavior:contain}#volunteerModal .vol-dialog{width:min(960px,100%)!important;height:calc(100vh - 32px)!important;height:calc(100dvh - 32px)!important;max-height:none!important;min-height:0}#volunteerModal iframe{flex:1 1 auto;min-height:0;height:auto;max-height:none}#volunteerModal .vol-toolbar{flex-shrink:0;z-index:2}#volunteerModal .vol-toolbar button{font-size:15px;padding:9px 14px;background:#c0392b}@media(max-width:760px){#volunteerModal{padding:0!important;align-items:stretch}#volunteerModal .vol-dialog{width:100%!important;height:100vh!important;height:100dvh!important;border-radius:0;border:0}#volunteerModal .vol-toolbar{padding:calc(8px + env(safe-area-inset-top)) 12px 8px}#volunteerModal #volunteerOpenExternal{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}}body.vol-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}#volunteerModal .vol-dialog{background:#111821;border:1px solid #697482;border-radius:18px;overflow:hidden;width:min(740px,100%);height:min(92vh,920px);display:flex;flex-direction:column;box-shadow:0 25px 70px rgba(0,0,0,.48)}
 #volunteerModal .vol-toolbar{background:#202935;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 17px;color:#fff}
 #volunteerModal button{color:#fff;background:#455466;border:0;padding:7px 12px;cursor:pointer;border-radius:8px;font-weight:900}
 #volunteerModal iframe{flex:1;width:100%;border:0;background:#121923}
@@ -2589,10 +2589,11 @@ function openVolunteerSignup(){
   const ready=isVolunteerConnected();iframe.style.display=ready?'block':'none';notice.hidden=ready;
   const external=document.getElementById('volunteerOpenExternal');external.hidden=!ready;if(ready)external.href=VOLUNTEER_WEBAPP_URL.split('?')[0]+'?view=apply';
   if(ready && !iframe.src)iframe.src=VOLUNTEER_WEBAPP_URL.split('?')[0]+'?view=apply';
-  modal.classList.add('is-open');document.body.style.overflow='hidden';
+  if(!document.body.classList.contains('vol-lock')){window.__volScrollY=window.scrollY;document.body.style.top=(-window.__volScrollY)+'px';document.body.classList.add('vol-lock');}
+  modal.classList.add('is-open');
 }
 function toggleVolunteerPreview(){const v=document.querySelector('input[name=volDemoMode]:checked')?.value;document.getElementById('volDemoName').hidden=v!=='named';}
-function closeVolunteerSignup(){const m=document.getElementById('volunteerModal');m.classList.remove('is-open');document.body.style.overflow='';}
+function closeVolunteerSignup(){const m=document.getElementById('volunteerModal');m.classList.remove('is-open');if(document.body.classList.contains('vol-lock')){document.body.classList.remove('vol-lock');document.body.style.top='';window.scrollTo({top:window.__volScrollY||0,behavior:'instant'});}}
 function openVolunteerAdmin(){
   if(!isVolunteerConnected()){openVolunteerSignup();return;}
   window.open(VOLUNTEER_WEBAPP_URL.split('?')[0]+'?view=admin','_blank','noopener,noreferrer');
