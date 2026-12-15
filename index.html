@@ -2436,11 +2436,10 @@ A Concerned Micron Employee</textarea><button type="button" class="rba-copy" dat
 <a class="u-button u-primary w-full mt-5" href="https://reurl.cc/WzKNrk" target="_blank" rel="noopener noreferrer"><span class="u-bilingual"><span class="u-zh">加入 LINE 群組 ↗</span><span class="u-en" lang="en">Join the LINE group ↗</span></span></a>
 </section>
 </div></div><section class="u-surface u-recruit-highlight" id="u-participate">
-<div class="u-kicker">HELP MAKE IT HAPPEN · 我願意幫忙</div><h3 class="u-heading mt-2"><span class="u-bilingual"><span class="u-zh">幹部自薦與志工協助</span><span class="u-en" lang="en">Organizers and volunteers</span></span></h3>
-<p class="u-muted text-sm mt-2">希望承擔幹部／代表工作，和願意提供專長或時間協助的志工，請依不同管道登記。</p>
-<div class="u-recruit-grid mt-5">
-<div class="u-recruit-item"><span class="u-tag">幹部／代表</span><h4 class="text-xl font-black mt-3">願意擔任臨時幹部？</h4><p class="u-muted text-sm mt-2">請寄信到桃園工會信箱 <strong>micronunions@gmail.com</strong>；由桃園工會秘書協助轉交台中臨時幹部群。</p><a class="u-button u-secondary w-full mt-4" href="mailto:micronunions@gmail.com?subject=%E5%8F%B0%E4%B8%AD%E8%87%A8%E6%99%82%E5%B9%B9%E9%83%A8%E5%8F%83%E8%88%87%E6%84%8F%E9%A1%98">寄信申請幹部 ↗</a></div>
-<div class="u-recruit-item"><span class="u-tag">志工／專長支援</span><h4 class="text-xl font-black mt-3">我想協助，但不擔任幹部</h4><p class="u-muted text-sm mt-2">可選擇匿名或具名，勾選設計、活動、資料、翻譯、溝通等能幫忙的項目。</p><button class="u-button u-primary w-full mt-4" onclick="openVolunteerSignup()" type="button">填寫志工意願表 ↗</button><div id="volunteerPublicCount" class="vol-count-public" role="status" aria-live="polite">志工報名人數讀取中… / Loading volunteer count…</div><button class="u-admin-link mt-3" onclick="openVolunteerAdmin()" type="button">🔒 管理員查看志工資料（需密碼） ↗</button></div>
+<div class="u-kicker">HELP MAKE IT HAPPEN · 我願意幫忙</div><h3 class="u-heading mt-2"><span class="u-bilingual"><span class="u-zh">志工招募</span><span class="u-en" lang="en">Volunteers</span></span></h3>
+<p class="u-muted text-sm mt-2">願意提供專長或時間協助的夥伴，歡迎填寫志工意願表，匿名或具名皆可。</p>
+<div class="u-recruit-grid mt-5" style="grid-template-columns:1fr">
+<div class="u-recruit-item"><span class="u-tag">志工／專長支援</span><h4 class="text-xl font-black mt-3">我想當志工</h4><p class="u-muted text-sm mt-2">可選擇匿名或具名，勾選設計、活動、資料、翻譯、溝通等能幫忙的項目。</p><button class="u-button u-primary w-full mt-4" onclick="openVolunteerSignup()" type="button">填寫志工意願表 ↗</button><div id="volunteerPublicCount" class="vol-count-public" role="status" aria-live="polite">志工報名人數讀取中… / Loading volunteer count…</div><button class="u-admin-link mt-3" onclick="openVolunteerAdmin()" type="button">🔒 管理員查看志工資料（需密碼） ↗</button></div>
 </div>
 </section><section class="u-surface" id="u-next">
 <div class="u-kicker">UPCOMING UNION ACTIONS · EVENT TIMELINE</div>
@@ -2761,8 +2760,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 <nav id="portalFloatingNav" class="is-collapsed" aria-label="浮動快速導覽 / Floating quick navigation">
 <a href="#u-affiliated-union" onclick="return portalNavigateTo('u-affiliated-union')" title="美光關工 / Micron Affiliated Union" aria-label="美光關工 / Micron Affiliated Union">
 <span class="float-icon" aria-hidden="true">🧔🏻‍♂️</span><span class="float-label"><span class="float-label-zh">美光關工</span><span class="float-label-en" lang="en">Micron Union</span></span></a>
-<a href="#u-participate" onclick="return portalNavigateTo('u-participate')" title="幹部/志工" aria-label="幹部/志工">
-<span class="float-icon" aria-hidden="true">🤝</span><span class="float-label"><span class="float-label-zh">幹部/志工</span><span class="float-label-en" lang="en">Organizers / Volunteers</span></span></a>
+<a href="#u-participate" onclick="return portalNavigateTo('u-participate')" title="志工招募" aria-label="志工招募">
+<span class="float-icon" aria-hidden="true">🤝</span><span class="float-label"><span class="float-label-zh">志工招募</span><span class="float-label-en" lang="en">Volunteers</span></span></a>
 <a href="#u-next" onclick="return portalNavigateTo('u-next')" title="自救時間線" aria-label="自救時間線">
 <span class="float-icon" aria-hidden="true">📅</span><span class="float-label"><span class="float-label-zh">自救時間線</span><span class="float-label-en" lang="en">Action Timeline</span></span></a>
 <a href="#u-quick-faq" onclick="return portalNavigateTo('u-quick-faq')" title="常見問答 / FAQ" aria-label="常見問答 / FAQ">
@@ -3323,7 +3322,7 @@ var TABS=[
 var KEYS=TABS.map(function(t){return t.k});
 /* 交接說明：以下舊分頁已沒有入口，載入後會被移除（見本檔最上方 mm-site-config 的說明）。
    舊連結（例如貼在社群上的 #join、#faq）會自動導到右邊的新頁面。要恢復某頁，把它從 GONE 刪掉即可。 */
-var GONE={action:'home',community:'home',more:'home',join:'news',volunteer:'home',articles:'home',progress:'home',strategy:'home',media:'home',faq:'news',rights:'home'};
+var GONE={action:'home',community:'home',more:'home',join:'news',articles:'home',progress:'home',strategy:'home',media:'home',faq:'news',rights:'home'};
 /* Taiwan calendar dates are used for events whose hours are still pending. */
 var TIMELINE_STARTS={'2026-12-01T23:59:59.999+08:00':'2026-12-01T00:00:00+08:00','2026-11-10T23:59:59+08:00':'2026-11-10T00:00:00+08:00','2026-11-11T20:00:00+08:00':'2026-11-11T18:00:00+08:00','2026-11-13T23:59:59+08:00':null};
 
@@ -3822,7 +3821,7 @@ function init(){
   
   
   '<button type="button" data-v2-go="u-weekly-announcement">'+bi('💳 入會與繳費','💳 Membership & dues')+'</button>'+
-  '<button type="button" data-v2-go="u-participate">'+bi('🤝 幹部/志工','🤝 Organizers / Volunteers')+'</button>'+
+  '<button type="button" data-v2-go="u-participate">'+bi('🙋 志工招募','🙋 Volunteers')+'</button>'+
   '<button type="button" data-v2-go="mm-support-news">'+bi('📰 相關支持文章／新聞','📰 Related articles & news')+'</button>'+
   '<button type="button" data-v2-go="u-completed-milestones">'+bi('✓ 已達成任務','✓ Completed milestones')+'</button>'+
   '<button type="button" data-v2-go="u-unsent-letters">'+bi('✉️ 未寄出的信','✉️ Unsent Letters')+'</button>'+
@@ -3928,10 +3927,10 @@ function init(){
 
  var groups=[
  ['投票與關工','Voting & union',[['vote-stage2-preview','台中投票資訊','Taichung voting'],['ribbon-sale','捐款義賣','Donations & ribbons'],['calendar','行事曆','Calendar'],['news','關工入會/繳費','Join & dues']]],
- ['資訊與參與','Info & taking part',[['newsletter','猴聲電子報','Monkey Voice'],['letters','未寄出的信','Unsent letters'],['games','小遊戲','Games'],['./Salary.html','薪情平台','Salary platform'],['outreach','歷史行動與資料','Past actions & records']]]];
+ ['資訊與參與','Info & taking part',[['newsletter','猴聲電子報','Monkey Voice'],['volunteer','志工招募','Volunteer'],['letters','未寄出的信','Unsent letters'],['games','小遊戲','Games'],['./Salary.html','薪情平台','Salary platform'],['outreach','歷史行動與資料','Past actions & records']]]];
  var menuBtn=el('button',{id:'v4-menu-toggle',type:'button','aria-label':'網站選單 / Navigation','aria-expanded':'false','aria-controls':'v4-nav-menu'},'☰');
  var topRow=bar.querySelector('.mm-row'),languageMenu=bar.querySelector('.mm-lang');if(languageMenu)languageMenu.after(menuBtn);else (topRow||bar).appendChild(menuBtn);
- var MI={'vote-stage2-preview':'🗳️','ribbon-sale':'🎗️',calendar:'📅',news:'💳',newsletter:'🐵',letters:'✉️',games:'🎮','./Salary.html':'📊',outreach:'🗂️'};
+ var MI={'vote-stage2-preview':'🗳️','ribbon-sale':'🎗️',calendar:'📅',news:'💳',newsletter:'🐵',volunteer:'🙋',letters:'✉️',games:'🎮','./Salary.html':'📊',outreach:'🗂️'};
  var menu=el('nav',{id:'v4-nav-menu',hidden:'','aria-label':'網站分類 / Site sections'},'<div class="v4-menu-head"><strong>'+bi('網站導覽','Navigation')+'</strong><button type="button" aria-label="Close" class="v4-close">×</button></div><button type="button" class="v4-menu-home" data-v2-go="home"><span aria-hidden="true">🏠</span>'+bi('回首頁','Back to home')+'</button>');
  var grid=el('div',{class:'v4-menu-grid'});groups.forEach(function(g){g[2].forEach(function(x){var ext=x[0].startsWith('./')||x[0].startsWith('https://'),inner='<span class="v4-menu-ico" aria-hidden="true">'+(MI[x[0]]||'•')+'</span><span class="v4-menu-txt">'+bi(x[1],x[2])+(ext?' ↗':'')+'</span>';var node=ext?el('a',{href:x[0],target:'_blank',rel:'noopener'},inner):el('button',{type:'button','data-v2-go':x[0]},inner);if(x[0]==='vote-stage2-preview'){node.className='v4-menu-home v4-menu-vote';menu.appendChild(node);}else grid.appendChild(node);});});menu.appendChild(grid);
  document.body.appendChild(menu);
