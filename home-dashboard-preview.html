@@ -4305,8 +4305,8 @@ function resultsHTML(P){
 }
 
 
-/* ---------- 進站第一層：會員代表選舉投票建議（中文／英文圖，每天一次；投票全部結束後自動不再出現） ---------- */
-var VOTE_GUIDE={zh:'assets/vote-guide-20261216-zh.jpg',en:'assets/vote-guide-20261216-en.jpg',end:'2026-12-24T16:00:00+08:00',key:'mm-vote-guide-20261216-seen'};
+/* ---------- 進站第一層：會員代表選舉投票建議（台南廠單張圖，每天一次；投票全部結束後自動不再出現） ---------- */
+var VOTE_GUIDE={img:'assets/vote-guide-tainan-20261216.jpg',end:'2026-12-24T16:00:00+08:00',key:'mm-vote-guide-tn-20261216-seen'};
 function buildVoteGuideEntry(next){
  var now=Date.now(),today=twKey(now),seen=null;
  try{seen=localStorage.getItem(VOTE_GUIDE.key);}catch(e){}
@@ -4325,9 +4325,6 @@ function openVoteGuide(next,markSeen){
   '#dash-vote-guide .dvg-top h2{font-size:17px!important;font-weight:850;margin:0!important;color:#f3d79c;line-height:1.35}'+
   '#dash-vote-guide .dvg-top h2 .u-en{display:block;font-size:12px;font-weight:600;color:#bfc6cf}'+
   '#dash-vote-guide .dvg-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #3d4d5d;background:#1e2a35;color:#cfd8e1;font-size:20px;line-height:1;cursor:pointer}'+
-  '#dash-vote-guide .dvg-tabs{display:flex;gap:6px;flex:none}'+
-  '#dash-vote-guide .dvg-tab{flex:1;min-height:40px;border-radius:10px;border:1px solid #4a5a6b;background:#1e2a35;color:#dfe6ee;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}'+
-  '#dash-vote-guide .dvg-tab[aria-selected="true"]{background:#e3be80;color:#171c23;border-color:#e3be80}'+
   '#dash-vote-guide .dvg-img{flex:1 1 auto;min-height:0;overflow:auto;border-radius:12px;background:#0b1118;-webkit-overflow-scrolling:touch}'+
   '#dash-vote-guide .dvg-img img{display:block;width:100%;height:auto}'+
   '#dash-vote-guide .dvg-hint{flex:none;margin:0;font-size:12px;color:#aeb9c6;text-align:center}'+
@@ -4335,26 +4332,13 @@ function openVoteGuide(next,markSeen){
   '#dash-vote-guide .dvg-done{flex:none;min-height:46px;font-size:15px}';
   document.head.appendChild(st);}
  var d=el('dialog',{id:'dash-vote-guide','aria-labelledby':'dash-vote-guide-title'},
-  '<div class="dvg-in"><div class="dvg-top"><h2 id="dash-vote-guide-title">🗳️ '+bi('第二屆會員代表選舉｜投票建議','2nd member representative election · Voting guide')+'</h2><button type="button" class="dvg-x" aria-label="關閉 Close">×</button></div>'+
-  '<div class="dvg-tabs" role="tablist"><button type="button" class="dvg-tab" role="tab" data-l="zh" aria-selected="true">中文</button><button type="button" class="dvg-tab" role="tab" data-l="en" aria-selected="false">English</button></div>'+
-  '<div class="dvg-img"><img src="'+VOTE_GUIDE.zh+'" alt="美光企業工會第二屆會員代表選舉投票建議總覽（中文）" decoding="async"></div>'+
-  '<p class="dvg-hint">'+bi('字太小看不清楚？','Text too small? ')+'<a class="dvg-open" href="'+VOTE_GUIDE.zh+'" target="_blank" rel="noopener">'+bi('開新視窗看大圖','open full size')+' ↗</a></p>'+
+  '<div class="dvg-in"><div class="dvg-top"><h2 id="dash-vote-guide-title">🗳️ '+bi('第二屆會員代表選舉｜台南廠投票','2nd member representative election · Tainan (TN)')+'</h2><button type="button" class="dvg-x" aria-label="關閉 Close">×</button></div>'+
+  '<div class="dvg-img"><img src="'+VOTE_GUIDE.img+'" alt="台南廠（TN）會員代表選舉：應選 4 席、候選 10 人，12/23–12/24 08:30–16:00，台南產業園區服務中心會議室" decoding="async"></div>'+
+  '<p class="dvg-hint">'+bi('字太小看不清楚？','Text too small? ')+'<a class="dvg-open" href="'+VOTE_GUIDE.img+'" target="_blank" rel="noopener">'+bi('開新視窗看大圖','open full size')+' ↗</a></p>'+
   '<button type="button" class="dash-btn dash-btn-primary dash-btn-block dvg-done">'+bi('我看過了，進入網站','Got it, enter the site')+'</button></div>');
  document.body.appendChild(d);
- var img=d.querySelector('.dvg-img img'),open=d.querySelector('.dvg-open'),done=false,root=document.documentElement;
- /* 依網站目前語言決定先顯示哪張：繁中／簡中用中文圖，其他語言用英文圖；使用者仍可自己切換 */
- function siteL(){var l=root.getAttribute('data-portal-lang')||root.lang||'zh-Hant';return /^zh/i.test(l)?'zh':'en';}
- function setL(l){
-  [].forEach.call(d.querySelectorAll('.dvg-tab'),function(x){x.setAttribute('aria-selected',x.getAttribute('data-l')===l?'true':'false');});
-  if(img.getAttribute('src')!==VOTE_GUIDE[l]){img.src=VOTE_GUIDE[l];d.querySelector('.dvg-img').scrollTop=0;}
-  open.href=VOTE_GUIDE[l];
-  img.alt=l==='zh'?'美光企業工會第二屆會員代表選舉投票建議總覽（中文）':'Micron union 2nd member representative election voting guide (English)';
- }
- [].forEach.call(d.querySelectorAll('.dvg-tab'),function(b){b.addEventListener('click',function(){setL(b.getAttribute('data-l'));});});
- setL(siteL());
- /* 對話框開著時切換網站語言，圖片跟著換 */
- var mo=null;try{mo=new MutationObserver(function(){setL(siteL());});mo.observe(root,{attributes:true,attributeFilter:['data-portal-lang','lang']});}catch(e){}
- function close(){if(done)return;done=true;if(mo)mo.disconnect();if(markSeen){try{localStorage.setItem(VOTE_GUIDE.key,today);}catch(e){}}if(d.open)d.close();d.remove();next();}
+ var done=false;
+ function close(){if(done)return;done=true;if(markSeen){try{localStorage.setItem(VOTE_GUIDE.key,today);}catch(e){}}if(d.open)d.close();d.remove();next();}
  d.querySelector('.dvg-x').addEventListener('click',close);
  d.querySelector('.dvg-done').addEventListener('click',close);
  d.addEventListener('cancel',function(e){e.preventDefault();close();});
