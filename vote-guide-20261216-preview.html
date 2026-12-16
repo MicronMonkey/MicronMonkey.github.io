@@ -38,6 +38,7 @@
      info      首頁展開的說明列 [['圖示','中文','English'],...]（活動結束後自動收起）
      acts      首頁小按鈕：{go:'分頁代號'} 站內、{href:'網址'} 外連，t:['中文','English']
      home:false 不放首頁；cal:false 不放行事曆
+     expand:true 尚未結束前在首頁一直展開說明與按鈕（不只進行中那一筆）
    站內分頁代號：home 首頁、calendar 行事曆、news 關工入會/繳費、ribbon-sale 捐款義賣、
      vote 台中投票（結果）頁、newsletter 猴聲電子報、letters 未寄出的信、games 小遊戲、
      outreach 歷史行動與資料。
@@ -149,19 +150,19 @@ window.MM_CONFIG={
    acts:[{href:'https://www.threads.com/@mutc_fight',place:'home-timeline',t:['官方 Threads','Official Threads']}]},
   {id:'survey',icon:'📋',date:'2026-12-15',until:'2026-12-21',title:['台中會員大會出席意向調查','Taichung general meeting attendance survey'],note:['12/15–12/21 開放填寫｜出席與委託意願回報','Open Dec 15–21 · tell us if you will attend or give a proxy'],acts:[{href:'https://tc-standup.pages.dev',t:['填寫意向調查','Open survey']}]},
   /* 美光企業工會 第二屆會員代表選舉：各廠區投票日（每天 08:30–16:00） */
-  {id:'rep-vote-tl',icon:'🗳️',date:'2026-12-15',until:'2026-12-16',start:'2026-12-15T08:30:00+08:00',end:'2026-12-16T16:00:00+08:00',
+  {id:'rep-vote-tl',expand:true,icon:'🗳️',date:'2026-12-15',until:'2026-12-16',start:'2026-12-15T08:30:00+08:00',end:'2026-12-16T16:00:00+08:00',
    title:['會員代表選舉投票｜銅鑼（TL）','Member representative election · Tongluo (TL)'],
    time:['12/15–12/16 每天 08:30–16:00','Dec 15–16, 08:30–16:00 daily'],
    note:['應選 4 席・候選 4 人｜投票地點以工會公告為準','4 seats · 4 candidates | Polling place follows the union notice'],
    info:[['🕣','12/15–12/16 每天 08:30–16:00','Dec 15–16, 08:30–16:00 daily'],['🪑','應選 4 席・候選 4 人','4 seats · 4 candidates']],
    acts:[{href:'assets/vote-guide-20261216-zh.jpg',t:['投票建議（中文）','Voting guide (Chinese)']},{href:'assets/vote-guide-20261216-en.jpg',t:['投票建議（英文）','Voting guide (English)']}]},
-  {id:'rep-vote-tc',icon:'🗳️',date:'2026-12-19',until:'2026-12-22',start:'2026-12-19T08:30:00+08:00',end:'2026-12-22T16:00:00+08:00',
+  {id:'rep-vote-tc',expand:true,icon:'🗳️',date:'2026-12-19',until:'2026-12-22',start:'2026-12-19T08:30:00+08:00',end:'2026-12-22T16:00:00+08:00',
    title:['會員代表選舉投票｜台中 Fab16・MTB','Member representative election · Taichung Fab16 & MTB'],
    time:['12/19–12/22 每天 08:30–16:00','Dec 19–22, 08:30–16:00 daily'],
    note:['Fab16 應選 29 席（候選 23 人）・MTB 應選 13 席（候選 17 人）｜投票地點以工會公告為準','Fab16: 29 seats (23 candidates) · MTB: 13 seats (17 candidates) | Polling place follows the union notice'],
    info:[['🕣','12/19–12/22 每天 08:30–16:00','Dec 19–22, 08:30–16:00 daily'],['🏭','Fab16（台中前段）應選 29 席・候選 23 人','Fab16 (front-end): 29 seats · 23 candidates'],['🏭','MTB（台中後段）應選 13 席・候選 17 人','MTB (back-end): 13 seats · 17 candidates']],
    acts:[{href:'assets/vote-guide-20261216-zh.jpg',t:['投票建議（中文）','Voting guide (Chinese)']},{href:'assets/vote-guide-20261216-en.jpg',t:['投票建議（英文）','Voting guide (English)']}]},
-  {id:'rep-vote-tn',icon:'🗳️',date:'2026-12-23',until:'2026-12-24',start:'2026-12-23T08:30:00+08:00',end:'2026-12-24T16:00:00+08:00',
+  {id:'rep-vote-tn',expand:true,icon:'🗳️',date:'2026-12-23',until:'2026-12-24',start:'2026-12-23T08:30:00+08:00',end:'2026-12-24T16:00:00+08:00',
    title:['會員代表選舉投票｜台南（TN）','Member representative election · Tainan (TN)'],
    time:['12/23–12/24 每天 08:30–16:00','Dec 23–24, 08:30–16:00 daily'],
    note:['應選 4 席・候選 10 人｜投票地點以工會公告為準','4 seats · 10 candidates | Polling place follows the union notice'],
@@ -4172,7 +4173,7 @@ function paintTimeline(node,now){
  setHTML(node.querySelector('.dash-tl'),head.concat(rest).map(function(r){var i=r.i;
   var note=r.s==='pub'&&CFG.pollResults.headline?CFG.pollResults.headline:i.note;
   var inner='<span class="dash-tl-date">'+(r.s==='tbd'?'—':B(i.label))+'</span><span class="dash-tl-main"><strong>'+B(i.title)+'</strong>'+(note?'<small>'+B(note)+'</small>':'')+'</span><span class="dash-badge dash-badge-'+r.s+'">'+B(i.badge||TL_BADGE[r.s])+'</span>';
-  var ex=r===open||(r.s==='live'&&!!(i.info||i.acts));
+  var ex=r===open||((r.s==='live'||(i.expand&&r.s!=='done'))&&!!(i.info||i.acts));
   var info=ex&&i.info?'<ul class="dash-tl-info">'+i.info.map(function(x){return '<li><span aria-hidden="true">'+x[0]+'</span>'+bi(x[1],x[2])+'</li>';}).join('')+'</ul>':'';
   var acts=ex&&i.acts?'<div class="dash-tl-acts">'+(r.s==='pub'?[{go:'vote',t:['看完整票數','See full results']}]:i.acts).map(tlAct).join('')+'</div>':'';
   if(info||acts)return '<li class="dash-tl-item has-more is-'+r.s+'"><div>'+inner+'<div class="dash-tl-more">'+info+acts+'</div></div></li>';
@@ -4332,14 +4333,20 @@ function openVoteGuide(next,markSeen){
   '<p class="dvg-hint">'+bi('字太小看不清楚？','Text too small? ')+'<a class="dvg-open" href="'+VOTE_GUIDE.zh+'" target="_blank" rel="noopener">'+bi('開新視窗看大圖','open full size')+' ↗</a></p>'+
   '<button type="button" class="dash-btn dash-btn-primary dash-btn-block dvg-done">'+bi('我看過了，進入網站','Got it, enter the site')+'</button></div>');
  document.body.appendChild(d);
- var img=d.querySelector('.dvg-img img'),open=d.querySelector('.dvg-open'),done=false;
- [].forEach.call(d.querySelectorAll('.dvg-tab'),function(b){b.addEventListener('click',function(){
-  var l=b.getAttribute('data-l');
-  [].forEach.call(d.querySelectorAll('.dvg-tab'),function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
-  img.src=VOTE_GUIDE[l];open.href=VOTE_GUIDE[l];
+ var img=d.querySelector('.dvg-img img'),open=d.querySelector('.dvg-open'),done=false,root=document.documentElement;
+ /* 依網站目前語言決定先顯示哪張：繁中／簡中用中文圖，其他語言用英文圖；使用者仍可自己切換 */
+ function siteL(){var l=root.getAttribute('data-portal-lang')||root.lang||'zh-Hant';return /^zh/i.test(l)?'zh':'en';}
+ function setL(l){
+  [].forEach.call(d.querySelectorAll('.dvg-tab'),function(x){x.setAttribute('aria-selected',x.getAttribute('data-l')===l?'true':'false');});
+  if(img.getAttribute('src')!==VOTE_GUIDE[l]){img.src=VOTE_GUIDE[l];d.querySelector('.dvg-img').scrollTop=0;}
+  open.href=VOTE_GUIDE[l];
   img.alt=l==='zh'?'美光企業工會第二屆會員代表選舉投票建議總覽（中文）':'Micron union 2nd member representative election voting guide (English)';
-  d.querySelector('.dvg-img').scrollTop=0;});});
- function close(){if(done)return;done=true;if(markSeen){try{localStorage.setItem(VOTE_GUIDE.key,today);}catch(e){}}if(d.open)d.close();d.remove();next();}
+ }
+ [].forEach.call(d.querySelectorAll('.dvg-tab'),function(b){b.addEventListener('click',function(){setL(b.getAttribute('data-l'));});});
+ setL(siteL());
+ /* 對話框開著時切換網站語言，圖片跟著換 */
+ var mo=null;try{mo=new MutationObserver(function(){setL(siteL());});mo.observe(root,{attributes:true,attributeFilter:['data-portal-lang','lang']});}catch(e){}
+ function close(){if(done)return;done=true;if(mo)mo.disconnect();if(markSeen){try{localStorage.setItem(VOTE_GUIDE.key,today);}catch(e){}}if(d.open)d.close();d.remove();next();}
  d.querySelector('.dvg-x').addEventListener('click',close);
  d.querySelector('.dvg-done').addEventListener('click',close);
  d.addEventListener('cancel',function(e){e.preventDefault();close();});
