@@ -149,3 +149,6 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 #nopat>.h3{margin:20px 0 2px}#nopat .d+.scroll,#nopat .h3+.scroll,#nopat .h3+.ng{margin-top:6px}
 .fillq{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#047857;color:#fff;font-weight:700;font-size:16px}
 .nl .ac{border-top-color:#0f172a}.nl .e{border-top-color:#64748b}
+/* 毛利率小連結＋彈出視窗 */
+.gml{text-align:center;margin:2px 0 0}.gml button{border:0;background:none;color:var(--ac);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.gm{padding:18px;font-size:14px;line-height:1.6}.gm p{margin:8px 0}.gm .h3{margin:16px 0 4px}.gm ul{margin:4px 0 16px;padding-left:1.2em}.gm a{color:var(--ac);font-weight:700}.gm .nx{display:block;width:100%;height:auto}.gm .unit{margin:4px 0 0}
