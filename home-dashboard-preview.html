@@ -4420,7 +4420,7 @@ function buildEntry(){
   (voting||CFG.pollResults?'':votersBlock())+kpiBlock(true)+
   '<div class="dash-strip dash-entry-strip"><a href="'+utm(FACT,'entry')+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔎</span>'+bi('謠言查核・大事記','Fact checks · timeline')+' ↗</a><a href="'+utm(THREADS,'entry')+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">＠</span>'+bi('官方 Threads','Official Threads')+' ↗</a></div>'+
   '<button type="button" class="dash-btn dash-btn-primary dash-btn-block dash-entry-go" autofocus>'+bi('下一頁','Next')+' ›</button></div>');
- document.body.appendChild(d);
+ document.body.appendChild(d);syncKpi(); /* 數字可能在看板打開前就載入完，先補一次 */
  function close(){if(d.open)d.close();}
  function next(){if(gone)return;gone=true;close();buildEntryNews();}
  d.querySelector('.dash-entry-go').addEventListener('click',next);d.querySelector('.dash-entry-x').addEventListener('click',next);
