@@ -144,3 +144,8 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 .seg button{border:1px solid transparent}.seg{border:1px solid #d5deea;background:#fff}dialog .seg{margin:10px 0 8px}
 #nopat>.h3{margin:16px 0 2px}#nopat .nm b{color:var(--ink)}
 .nb .mid{border-top:1px dashed #fcd34d;margin:2px 0;padding-top:2px}.nb .mid i{color:var(--ink);font-weight:700}
+.sq{display:inline-block;flex:none;width:11px!important;height:11px!important;border:0!important;border-radius:3px}
+.ng{border-left:4px solid var(--c);background:#f8fafc;border-radius:0 10px 10px 0;padding:8px 12px;margin:0 0 8px}.ng h4{margin:0 0 4px;font-size:15px}.ng ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5}.ng li{margin:0 0 6px}.ng li:last-child{margin:0}.ng small{color:var(--sub);font-size:12px}
+#nopat>.h3{margin:20px 0 2px}#nopat .d+.scroll,#nopat .h3+.scroll,#nopat .h3+.ng{margin-top:6px}
+.fillq{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#047857;color:#fff;font-weight:700;font-size:16px}
+.nl .ac{border-top-color:#0f172a}.nl .e{border-top-color:#64748b}
