@@ -1,6 +1,6 @@
 -- 季分紅統計專區（QuarterlyBonus.html）
 -- 原始資料不對外開放：網頁只能透過下面三個函式送出、撤回、讀取「統計結果」。
--- 隱私規則：未滿 3 筆的組別不回傳；未滿 5 筆不回傳中間 50% 範圍；金額四捨五入到千元、月數到 0.1。
+-- 隱私規則：未滿 3 筆的組別不回傳；未滿 5 筆不回傳箱型圖；中位數與箱子四捨五入到千元，鬚線與離群值到 5 千元，月數到 0.1。
 create table if not exists public.quarterly_bonus_reports (
   id bigint generated always as identity primary key,
   period text not null check (period ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$'),
@@ -51,13 +51,30 @@ end $$;
 create or replace function public.get_quarterly_bonus_stats(p_period text)
 returns jsonb language sql stable security definer set search_path = '' as $$
   with r as (
-    select grade, rating::integer as rating, bonus, months
+    select grade, rating::integer as rating, bonus::numeric as bonus, months
     from public.quarterly_bonus_reports where period = p_period
   ), g as (
     select grouping(grade) as gg, grouping(rating) as gr, grade, rating, count(*)::integer as n,
-      percentile_cont(array[0.25,0.5,0.75]) within group (order by bonus) as b,
+      percentile_cont(array[0.25,0.5,0.75]) within group (order by bonus::double precision) as b,
       percentile_cont(array[0.25,0.5,0.75]) within group (order by months::double precision) as m
     from r group by grouping sets ((), (grade), (rating), (grade, rating))
+  ), w as (
+    -- 箱型圖：鬚線 = 1.5×IQR 範圍內的最低／最高；範圍外是離群值。滿 5 筆才算，金額取到 5 千元。
+    select g.*, x.* from g left join lateral (
+      select
+        round(min(r.bonus) filter (where bi) / 5000) * 5000 as b_lo,
+        round(max(r.bonus) filter (where bi) / 5000) * 5000 as b_hi,
+        jsonb_agg(round(r.bonus / 5000) * 5000 order by r.bonus) filter (where not bi) as b_out,
+        round(min(r.months) filter (where mi), 1) as m_lo,
+        round(max(r.months) filter (where mi), 1) as m_hi,
+        jsonb_agg(round(r.months, 1) order by r.months) filter (where not mi) as m_out
+      from (
+        select r0.bonus, r0.months,
+          r0.bonus between (g.b[1] - 1.5 * (g.b[3] - g.b[1]))::numeric and (g.b[3] + 1.5 * (g.b[3] - g.b[1]))::numeric as bi,
+          r0.months between (g.m[1] - 1.5 * (g.m[3] - g.m[1]))::numeric - 0.000001 and (g.m[3] + 1.5 * (g.m[3] - g.m[1]))::numeric + 0.000001 as mi
+        from r r0 where (g.gg = 1 or r0.grade = g.grade) and (g.gr = 1 or r0.rating = g.rating)
+      ) r
+    ) x on g.n >= 5
   ), o as (
     select gg, gr, n, jsonb_strip_nulls(jsonb_build_object(
       'grade', grade, 'rating', rating, 'n', n,
@@ -65,8 +82,14 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       'bonus_q1', case when n >= 5 then round(b[1]::numeric, -3) end,
       'bonus_q3', case when n >= 5 then round(b[3]::numeric, -3) end,
       'months_q1', case when n >= 5 then round(m[1]::numeric, 1) end,
-      'months_q3', case when n >= 5 then round(m[3]::numeric, 1) end)) as j
-    from g
+      'months_q3', case when n >= 5 then round(m[3]::numeric, 1) end,
+      'bonus_lo', least(b_lo, case when n >= 5 then round(b[1]::numeric, -3) end),
+      'bonus_hi', greatest(b_hi, case when n >= 5 then round(b[3]::numeric, -3) end),
+      'bonus_out', b_out,
+      'months_lo', least(m_lo, case when n >= 5 then round(m[1]::numeric, 1) end),
+      'months_hi', greatest(m_hi, case when n >= 5 then round(m[3]::numeric, 1) end),
+      'months_out', m_out)) as j
+    from w
   )
   select jsonb_build_object(
     'total', (select count(*) from r),
