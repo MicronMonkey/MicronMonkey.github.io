@@ -127,12 +127,12 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 .ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;font-weight:600}.ck input{width:20px;height:20px;accent-color:var(--ac)}
 .prb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}dialog .prb .btn.pri{font-size:16px;min-height:48px}.prb .btn{min-height:48px}
 .more>summary{list-style:none;min-height:40px}.more>summary::-webkit-details-marker{display:none}.more>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 8px}.more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
-/* NOPAX 趨勢 */
+/* NOPAT 趨勢 */
 .nk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nk div{background:var(--tint);border-radius:12px;padding:8px 12px}.nk span{display:block;font-size:13px;color:#334155}.nk b{font-size:28px;line-height:1.2;color:var(--ac)}.nk b{white-space:nowrap}.nk small{font-size:14px}
 .nx{display:block;width:100%;max-width:620px;height:auto;margin:10px auto 0}.nx text{font-size:12px;fill:var(--sub)}.nx .nv{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font-size:13px;font-weight:800;fill:var(--ink)}.nx .nq{font-weight:700;fill:var(--ink)}.nh{cursor:pointer;outline-offset:-2px}
 .nl{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0 10px;padding:0;font-size:13px;color:var(--sub)}.nl li{display:flex;align-items:center;gap:6px}.nl i{width:20px;height:0;border-top:3px solid var(--ac)}.nl .e{border-top-style:dashed}.nl .r{height:12px;border:0;background:#0478572e;border-radius:3px}.nl .g{border-top:2px dotted #64748b}
 .nb{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:10px 14px;font-size:14px;max-width:620px;margin:0 auto}.nb .nt{display:block;margin-bottom:2px}.nb span{display:flex;justify-content:space-between}.nb i{font-style:normal;color:var(--sub)}.nb em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.nb .sum{border-top:1px solid #fcd34d;margin-top:4px;padding-top:4px}.nb .sum i{color:var(--ink);font-weight:700}.nb .sum em{color:#b45309;font-size:17px;font-weight:800}
-.nm{font-size:13px;color:var(--sub);padding-left:1.2em;margin:10px 0}#nopax a{color:var(--ac);font-weight:700}.nn{margin:8px 0 0}
+.nm{font-size:13px;color:var(--sub);padding-left:1.2em;margin:10px 0}#nopat a{color:var(--ac);font-weight:700}.nn{margin:8px 0 0}
 /* 圖上的「我」：黃色圓點 */
 .md{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fde047;border:2px solid #0f172a;color:#0f172a;font:800 11px/1 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 0 0 1.5px #fff;vertical-align:middle}html[lang=en] .md{font-size:9px}
 .bx-c>.md{position:absolute;left:calc(50% + 17px);transform:translate(-50%,50%);z-index:2}.bx-c>.my{width:32px;height:5px;background:#fde047;border:1px solid #0f172a;border-radius:3px;margin-bottom:-2.5px;z-index:1}
@@ -142,4 +142,5 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 .raw tr.im{background:#fef9c3}.histx .md{display:grid;margin:2px auto 0}
 .give{grid-template-columns:repeat(3,1fr)!important}.give button,.give a{flex-direction:column;gap:2px;font-size:14px;min-height:58px;padding:6px 4px}
 .seg button{border:1px solid transparent}.seg{border:1px solid #d5deea;background:#fff}dialog .seg{margin:10px 0 8px}
-#nopax>.h3{margin:16px 0 2px}#nopax .nm b{color:var(--ink)}
+#nopat>.h3{margin:16px 0 2px}#nopat .nm b{color:var(--ink)}
+.nb .mid{border-top:1px dashed #fcd34d;margin:2px 0;padding-top:2px}.nb .mid i{color:var(--ink);font-weight:700}
