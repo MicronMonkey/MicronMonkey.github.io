@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/v2-app-icon-192.png">
 <link rel="apple-touch-icon" href="assets/v2-app-icon-180.png">
-<link rel="stylesheet" href="salary-ui.css?v=3">
+<link rel="stylesheet" href="salary-ui.css?v=4">
 </head>
 <body data-t="sal">
 <div class="wrap">
@@ -34,7 +34,7 @@
 'use strict';
 /* ================= 設定區 ================= */
 var API={url:'https://srqbvnrkthjwbkyjkbgc.supabase.co',key:'sb_publishable_H8Hab-L05fz-rloMdPm9tg_rJstQ4fM'}; /* 公開金鑰，只能呼叫開放的函式 */
-var PORTAL='https://script.google.com/macros/s/AKfycbxBKnwm1dobNMGrCOYx0V5me_xz0wPQ4td4-tZc8Lvr3T_UBZvVr_WIPWfWGvddxljO/exec'; /* 功能許願、瀏覽數 */
+var PORTAL='https://script.google.com/macros/s/AKfycbxBKnwm1dobNMGrCOYx0V5me_xz0wPQ4td4-tZc8Lvr3T_UBZvVr_WIPWfWGvddxljO/exec'; /* 瀏覽數 */
 var QURL='QuarterlyBonus_preview.html'; /* 上線時改回 QuarterlyBonus.html */
 var QP='2027-01'; /* 季獎金目前期別，和 QuarterlyBonus.html 一致 */
 var YEARS=[2026,2025]; /* 年度開獎：新的一年加在最前面，並在 submit_annual_bonus 開放 */
@@ -212,7 +212,7 @@ function bonView(){
 
 /* ---------- 外框 ---------- */
 function head2(){
- $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><button class="lang" id="lang" type="button" data-a="lang">'+(en?'中文':'English')+'</button></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+' <span class="ver">v17 VOLUNTEERS</span></h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div><div class="stat"><span>👁 '+L('總瀏覽','Views')+' <b>'+(pv?int(+pv.total||0):'–')+'</b></span><span>🔥 '+L('今日','Today')+' <b>'+(pv?int(+pv.today||0):'–')+'</b></span><button type="button" data-a="wish">💡 '+L('功能許願','Suggest a feature')+'</button></div><div class="give"><button type="button" class="g1" data-give="salary">📝 '+L('貢獻日常薪情','Share salary')+'</button><button type="button" class="g2" data-give="2025">🎁 '+L('貢獻 2025 開獎','Share 2025')+'</button><button type="button" class="g3" data-give="2026">🎁 '+L('貢獻 2026 開獎','Share 2026')+'</button><a class="g4" href="'+QURL+'#fill">💰 '+L('貢獻季獎金','Share quarterly')+'</a></div>';
+ $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><button class="lang" id="lang" type="button" data-a="lang">'+(en?'中文':'English')+'</button></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+'</h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div><div class="stat"><span>👁 '+L('總瀏覽','Views')+' <b>'+(pv?int(+pv.total||0):'–')+'</b></span><span>🔥 '+L('今日','Today')+' <b>'+(pv?int(+pv.today||0):'–')+'</b></span></div><div class="give"><button type="button" class="g1" data-give="salary">📝 '+L('貢獻日常薪情','Share salary')+'</button><button type="button" class="g2" data-give="2025">🎁 '+L('貢獻 2025 開獎','Share 2025')+'</button><button type="button" class="g3" data-give="2026">🎁 '+L('貢獻 2026 開獎','Share 2026')+'</button><a class="g4" href="'+QURL+'#fill">💰 '+L('貢獻季獎金','Share quarterly')+'</a></div>';
 }
 function frame(){
  document.documentElement.lang=en?'en':'zh-Hant';document.title=L('薪情平台｜光光猴守護平台','Salary Platform | MicronMonkey Guardian');document.body.dataset.t=st.tab;head2();
@@ -244,7 +244,6 @@ document.addEventListener('click',function(e){
  else if(d.a==='clearb'){delete st.bme[yr()];keep(render)}
  else if(d.a==='lang'){en=!en;put('salaryPortalLanguage',en?'en':'zh');keep(render)}
  else if(d.a==='up')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
- else if(d.a==='wish')wish();
  else if(d.a==='withdraw')withdraw(b);
  else if(d.a==='close')$('dlg').close();
  else if(d.a==='retry')load();
@@ -292,7 +291,6 @@ function openForm(md){
 }
 function ck(n){var r=document.querySelector('[name='+n+']:checked');return r?r.value:null}
 function send(){
- if(mode==='wish'){var w=$('wt').value.trim();if(!w)return;fetch(PORTAL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({action:'wishlist',Timestamp:new Date().toISOString(),Title:'',Content:w,Category:'功能許願',AnonToken:token()})}).then(function(){$('dlg').close();toast(L('已送出許願','Sent'))}).catch(function(){$('fe').textContent=L('送出失敗，請稍後再試','Failed. Try again later.')});return}
  if(!['xs','xr','xu'].every(guard))return;
  var g=grd($('xg').value),er='',o,fn,ar;
  if(!/^[A-Z][A-Z0-9]$/.test(g))er=L('請填兩碼職等，例如 EA、M1','Enter a 2-character grade, e.g. EA, M1');
@@ -308,7 +306,6 @@ function send(){
  rpc(fn,ar).then(function(){put('mm-salary-mine-'+mode,JSON.stringify(o));if(mode==='salary'){st.me={g:g,e:o.e,s:o.s};put('mm-salary-me',JSON.stringify(st.me))}else st.bme[mode]=o;$('dlg').close();toast(L('已送出，謝謝你的分享','Submitted. Thank you!'));return load()}).catch(function(x){b2.disabled=false;$('fe').textContent=/too_busy/.test(x.message)?L('現在填寫的人很多，請一分鐘後再試','Busy right now. Try again in a minute.'):L('送出失敗，請檢查網路後再試。你填的內容還在。','Failed. Check your connection and try again.')});
 }
 function withdraw(b){if(!confirm(L('確定撤回？這筆資料會從統計和清單中刪除。','Withdraw this entry? It will be deleted.')))return;b.disabled=true;rpc('withdraw_salary',{p_kind:mode,p_token:token()}).then(function(){del('mm-salary-mine-'+mode);$('dlg').close();toast(L('已撤回','Withdrawn'));return load()}).catch(function(){b.disabled=false;$('fe').textContent=L('撤回失敗，請稍後再試','Failed. Try again later.')})}
-function wish(){mode='wish';$('form').innerHTML=head(L('許願新功能','Suggest a feature'))+'<div class="f"><label for="wt">'+L('你想要什麼功能？','What would help you?')+'</label><input type="text" id="wt" maxlength="300"></div><p class="err" id="fe"></p><button class="btn pri" style="margin-top:14px" type="submit">'+L('送出','Send')+'</button>';$('dlg').showModal()}
 
 /* ---------- 讀取 ---------- */
 function load(){

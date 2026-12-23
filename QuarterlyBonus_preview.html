@@ -29,7 +29,7 @@ var QB={
  PERIODS:[{id:'2027-01',label:'2027 年 1 月發放',en:'paid January 2027'}]
 };
 </script>
-<link rel="stylesheet" href="salary-ui.css?v=3">
+<link rel="stylesheet" href="salary-ui.css?v=4">
 </head>
 <body data-t="qb">
 <div class="wrap">
@@ -62,7 +62,7 @@ function L(z,e){return en?e:z}
 function ppl(n){return L(n+' 人',n+(n===1?' person':' people'))}
 function frame(){
  document.documentElement.lang=en?'en':'zh-Hant';document.title=L('季分紅統計專區｜光光猴守護平台','Quarterly Bonus | MicronMonkey Guardian');$('up').setAttribute('aria-label',L('回到頂端','Back to top'));
- $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><button class="lang" type="button" id="lang">'+(en?'中文':'English')+'</button></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+' <span class="ver">v17 VOLUNTEERS</span></h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div>';
+ $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><button class="lang" type="button" id="lang">'+(en?'中文':'English')+'</button></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+'</h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div>';
  $('lang').onclick=function(){en=!en;put('salaryPortalLanguage',en?'en':'zh');frame();render()};
  $('tabs').setAttribute('aria-label',L('薪情平台分頁','Salary platform tabs'));
  $('tabs').innerHTML='<a href="'+SURL+'"><i>📊</i>'+L('日常薪情','Salary')+'</a><a href="'+SURL+'#b2025"><i>🎁</i>2025'+L(' 開獎','')+'</a><a href="'+SURL+'#b2026"><i>🎁</i>2026'+L(' 開獎','')+'</a><button type="button" aria-selected="true"><i>💰</i>'+L('季分紅','Quarterly')+'</button>';

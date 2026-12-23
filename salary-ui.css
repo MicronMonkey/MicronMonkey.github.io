@@ -15,7 +15,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .lang{border:1px solid #64748b;background:none;color:#fff;border-radius:10px;min-height:38px;padding:0 12px;font-size:14px}
 .brand{display:flex;align-items:center;gap:12px;margin-top:12px}.brand .mk{flex:none;width:48px;height:48px;border-radius:12px;background:#fff;display:grid;place-items:center}
 h1{font-size:24px;line-height:1.25;margin:0;color:#fff}.brand p{margin:2px 0 0;font-size:13px;color:#cbd5e1}
-.stat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cbd5e1;margin-top:10px;align-items:center}.stat b{color:#fff}.stat button{border:0;background:#7c3aed;color:#fff;border-radius:9px;min-height:34px;padding:0 12px;font-size:13px;font-weight:700}
+.stat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cbd5e1;margin-top:10px;align-items:center}.stat b{color:#fff}
 .give{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.give button,.give a{border:0;border-radius:12px;min-height:48px;color:#fff;font-weight:700;font-size:15px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;text-align:center;line-height:1.25}
 .g1{background:#1d4ed8}.g2{background:#a21caf}.g3{background:#4f46e5}.g4{background:#047857}
 /* 分頁 */
@@ -93,7 +93,6 @@ dialog form{padding:18px}.dh{display:flex;align-items:center;justify-content:spa
 .h3{font-size:15px;margin:14px 0 14px}.h3:first-child{margin-top:0}
 .qk{margin-bottom:12px}
 .warn{margin:4px 0 0;font-size:14px;font-weight:700;color:#b45309}.warn.bad{color:var(--bad)}.warn:empty{display:none}
-.ver{display:inline-block;vertical-align:4px;background:#9333ea;color:#fff;font-size:11px;font-weight:700;line-height:1;border-radius:99px;padding:5px 9px}
 .tabs button,.tabs a{flex-direction:column;gap:1px;min-height:52px;white-space:nowrap}.tabs i{font-style:normal;font-size:17px;line-height:1.1}
 .demo{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fde68a;color:#1c1917;font-size:14px;font-weight:700}.demo a{color:inherit}
 .acts3{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
