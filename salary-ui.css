@@ -152,3 +152,10 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 /* 毛利率小連結＋彈出視窗 */
 .gml{text-align:center;margin:2px 0 0}.gml button{border:0;background:none;color:var(--ac);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
 .gm{padding:18px;font-size:14px;line-height:1.6}.gm p{margin:8px 0}.gm .h3{margin:16px 0 4px}.gm ul{margin:4px 0 16px;padding-left:1.2em}.gm a{color:var(--ac);font-weight:700}.gm .nx{display:block;width:100%;height:auto}.gm .unit{margin:4px 0 0}
+/* 下拉重新整理 */
+html{overscroll-behavior-y:contain}
+#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 52px);z-index:60;transform:translate(-50%,0);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:20px;background:#fff;color:var(--ac);border:1px solid #d5deea;box-shadow:0 6px 20px #0f172a33;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
+#pull.back,#pull.load{transition:transform .2s ease-out}
+#pull i{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%}
+#pull.go i{transform:rotate(180deg)}#pull i{transition:transform .15s}#pull.load i{animation:pullspin .7s linear infinite}
+@keyframes pullspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#pull,#pull i{transition:none!important;animation-duration:2s!important}}
