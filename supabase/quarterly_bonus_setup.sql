@@ -111,3 +111,38 @@ revoke all on function public.get_quarterly_bonus_stats(text) from public;
 grant execute on function public.submit_quarterly_bonus(text,text,integer,integer,integer,uuid) to anon, authenticated;
 grant execute on function public.withdraw_quarterly_bonus(text,uuid) to anon, authenticated;
 grant execute on function public.get_quarterly_bonus_stats(text) to anon, authenticated;
+
+-- ===== 2026-12-23 追加：逐筆清單 =====
+-- listed：填寫時已看到「會公開逐筆清單」說明的資料才是 true；舊頁面送出的不列出。
+alter table public.quarterly_bonus_reports add column if not exists listed boolean not null default false;
+drop function if exists public.submit_quarterly_bonus(text,text,integer,integer,integer,uuid);
+create or replace function public.submit_quarterly_bonus(
+  p_period text, p_grade text, p_rating integer, p_salary integer, p_bonus integer, p_token uuid, p_listed boolean default false
+) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if p_token is null then raise exception 'missing_token'; end if;
+  -- 目前開放填寫的期別；新的一季在這裡加上新期別
+  if p_period is null or p_period not in ('2027-01') then raise exception 'period_closed'; end if;
+  if (select count(*) from public.quarterly_bonus_reports where updated_at > now() - interval '1 minute') >= 60 then
+    raise exception 'too_busy';
+  end if;
+  insert into public.quarterly_bonus_reports (period, grade, rating, monthly_salary, bonus, visitor_token, listed)
+  values (p_period, upper(btrim(p_grade)), p_rating, p_salary, p_bonus, p_token, coalesce(p_listed, false))
+  on conflict (period, visitor_token) do update
+    set grade = excluded.grade, rating = excluded.rating, monthly_salary = excluded.monthly_salary,
+        bonus = excluded.bonus, listed = excluded.listed, updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+-- 滿 50 筆才回傳內容，未滿只回傳目前筆數
+create or replace function public.get_quarterly_bonus_rows(p_period text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  with r as (select * from public.quarterly_bonus_reports where period = p_period and listed)
+  select jsonb_build_object('n', (select count(*) from r), 'need', 50, 'rows',
+    case when (select count(*) from r) >= 50 then
+      (select jsonb_agg(jsonb_build_object('grade', grade, 'rating', rating, 'salary', monthly_salary, 'bonus', bonus, 'months', round(months, 2))
+        order by grade, rating, monthly_salary, bonus) from r) end);
+$$;
+revoke all on function public.submit_quarterly_bonus(text,text,integer,integer,integer,uuid,boolean) from public;
+revoke all on function public.get_quarterly_bonus_rows(text) from public;
+grant execute on function public.submit_quarterly_bonus(text,text,integer,integer,integer,uuid,boolean) to anon, authenticated;
+grant execute on function public.get_quarterly_bonus_rows(text) to anon, authenticated;
