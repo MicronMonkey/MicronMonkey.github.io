@@ -87,6 +87,7 @@ h1{font-size:28px;line-height:1.3;margin:10px 0 6px;color:var(--gold)}
 .legend b{color:var(--ink)}
 .tip{font-size:14px;background:var(--raise);border-radius:8px;padding:8px 12px;margin:8px 0 0}
 .tip:empty{display:none}
+.tip strong,.tip span{display:block}.tip i{display:inline-block;width:4.2em;font-style:normal;color:var(--sub)}.tip b{color:var(--gold);font-size:16px;font-variant-numeric:tabular-nums}
 /* 對照表 */
 .heat{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-variant-numeric:tabular-nums}
 .heat th{font-size:13px;font-weight:700;color:var(--sub);padding:4px 0}
@@ -204,7 +205,7 @@ function boxChart(list,name,label){
  var one=function(v){return k==='bonus'?wan(v):(+v).toFixed(1)};
  return '<div class="bx"><div class="bx-y" aria-hidden="true">'+T.map(function(t){return '<span style="bottom:'+t*100+'%">'+ax(max*t)+'</span>'}).join('')+'</div><div class="bx-s"><div class="bx-p"><div class="bx-g">'+T.map(function(t){return '<i style="bottom:'+t*100+'%"></i>'}).join('')+'</div>'+list.map(function(r){
   var has=r[k+'_q1']!=null&&r[k+'_q3']!=null,lo=r[k+'_lo'],hi=r[k+'_hi'],o=r[k+'_out']||[],q1=r[k+'_q1'],q3=r[k+'_q3'];
-  var tip=name(r)+'（'+r.n+' 人）：中位數 '+fmt(r[k])+(has?'；箱子 '+one(q1)+'～'+fmt(q3)+(lo!=null?'；最低 '+one(lo)+'、最高 '+fmt(hi):'')+(o.length?'；離群值 '+o.slice(0,8).map(one).join('、')+(o.length>8?' 等 '+o.length+' 個':''):''):'。滿 5 人才會畫出箱型圖');
+  var tip=name(r)+'（'+r.n+' 人）：中位數 '+fmt(r[k])+(has?'；箱子 '+one(q1)+'～'+fmt(q3)+(lo!=null?'；最低 '+fmt(lo)+'、最高 '+fmt(hi):'')+(o.length?'；離群值 '+o.slice(0,8).map(one).join('、')+(o.length>8?' 等 '+o.length+' 個':'')+(k==='bonus'?' 萬':' 個月'):''):'。滿 5 人才會畫出箱型圖');
   var g='';
   if(has){
    if(lo!=null)g+='<i class="stem" style="bottom:'+p(lo)+';height:'+p(q1-lo)+'"></i><i class="cap" style="bottom:'+p(lo)+'"></i><i class="stem" style="bottom:'+p(q3)+';height:'+p(hi-q3)+'"></i><i class="cap" style="bottom:'+p(hi)+'"></i>';
@@ -278,7 +279,9 @@ $('body').addEventListener('click',function(e){
  else if(b.dataset.a==='forget'){if(confirm('清除後，這支手機不再顯示你的數字，也無法再修改或撤回。統計裡的資料會保留。確定清除？')){del(K());render();toast('已清除這支手機的紀錄')}}
  else if(b.dataset.a==='withdraw'){if(!confirm('確定撤回這筆資料？撤回後會從統計中刪除。'))return;b.disabled=true;rpc('withdraw_quarterly_bonus',{p_period:period.id,p_token:mine().token}).then(function(){del(K());toast('已撤回');return load()}).catch(function(){b.disabled=false;toast('撤回失敗，請稍後再試')})}
 });
-function show(b){var c=b.closest('.card');c.querySelectorAll('.col.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');c.querySelector('.tip').textContent=b.dataset.tip}
+function show(b){var c=b.closest('.card');c.querySelectorAll('.col.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');c.querySelector('.tip').innerHTML=tipHTML(b.dataset.tip)}
+/* 點箱子後的說明：一項一行，數值用金色 */
+function tipHTML(t){return esc(t).replace('：','\n').replace(/[；。]/g,'\n').replace('、最高','\n最高').split('\n').map(function(x,i){return i?'<span>'+x.replace(/^(中位數|箱子|最低|最高|離群值) (.+)$/,'<i>$1</i><b>$2</b>')+'</span>':'<strong>'+x+'</strong>'}).join('')}
 $('body').addEventListener('focusin',function(e){var b=e.target.closest('.col');if(b)show(b)});
 $('body').addEventListener('mouseover',function(e){var b=e.target.closest('.col');if(b&&matchMedia('(hover:hover)').matches)show(b)});
 
