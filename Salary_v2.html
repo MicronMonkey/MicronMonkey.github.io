@@ -46,10 +46,11 @@ var S=null,A=null,Q=0,pv=null,MON=[],st={tab:'sal',me:js('mm-salary-me'),scope:'
  /* 日常薪情：清單 */ ls:'',lg:'',lt:'',q:'',sort:'grade',desc:false,show:30,
  /* 年度開獎：圖表篩選 */ bs:'',promo:'',rate:'',bme:{},
  /* 年度開獎：清單 */ bls:'',blg:'',blp:'',blk:'',bq:'',bsort:'g',bdesc:false,bshow:30};
-/* 各職等固定顏色（箱型圖、人數、趨勢、清單都用同一色） */
-var GC={D1:'#a855f7',D2:'#6366f1',D3:'#7c3aed',D4:'#4c1d95',T1:'#ec4899',T2:'#f43f5e',T3:'#be123c',T4:'#831843',EA:'#38bdf8',EB:'#0284c7',E0:'#64748b',E1:'#fbbf24',E2:'#ea580c',E3:'#10b981',E4:'#8b5cf6',E5:'#1d4ed8',E6:'#1e293b',P1:'#a3e635',P2:'#84cc16',P3:'#65a30d',P4:'#4d7c0f',P5:'#365314',M1:'#14b8a6',M2:'#0f766e',M3:'#134e4a'};
+/* 職等顏色：同職系同色系，職等越高越深（E 藍、T 粉、D 橘、M 綠、P 紫）。兩頁要一起改 */
+var GC={EA:'#64b3ee',EB:'#439dea',E0:'#3891e8',E1:'#2b84e6',E2:'#2467d0',E3:'#1f4db3',E4:'#1f3a8c',E5:'#1a2a63',E6:'#101a40',T1:'#f48bb4',T2:'#e54f8f',T3:'#b8246a',T4:'#7a1446',D1:'#f2a45f',D2:'#df7a1e',D3:'#ae5410',D4:'#74330c',M1:'#35b386',M2:'#128a61',M3:'#0a5a40',P1:'#b9a0f3',P2:'#9a78ea',P3:'#7b4fd6',P4:'#5a31ab',P5:'#3a1c78'};
 function gc(g){return GC[g]||'#64748b'}
-function badge(g){return '<span class="gb" style="--c:'+gc(g)+(/^(EA|E1|P1|P2|M1|E3)$/.test(g)?';--ct:#0f172a':'')+'">'+esc(g)+'</span>'}
+function lite(c){var n=parseInt(c.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140}
+function badge(g){var c=gc(g);return '<span class="gb" style="--c:'+c+(lite(c)?';--ct:#0f172a':'')+'">'+esc(g)+'</span>'}
 function yr(){return st.tab==='sal'?0:+st.tab.slice(1)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function half(s){return String(s||'').replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)})}
@@ -124,12 +125,14 @@ function countChart(by,ks){
 }
 function scatter(P){
  var src=P.filter(function(r){return !st.sser||r.g[0]===st.sser}),by=group(src,'g'),gs=Object.keys(by).filter(function(g){return by[g].length>2}).sort(cg),T=trim(src,'s').filter(function(r){return by[r.g].length>2&&!st.off[r.g]}),W=360,H=280,l=30,b=28,mx=Math.ceil(Math.max.apply(null,T.map(function(r){return r.e}).concat(5))/5)*5,my=nice(Math.max.apply(null,T.map(function(r){return r.s}).concat(1))*1.03);
- var X=function(v){return l+(W-l-8)*v/mx},Y=function(v){return H-b-(H-b-10)*v/my},h='',i,st5=mx>25?10:5;
+ var X=function(v){return l+(W-l-20)*v/mx},Y=function(v){return H-b-(H-b-10)*v/my},h='',i,st5=mx>25?10:5,ends=[];
  for(i=0;i<=4;i++)h+='<path d="M'+l+' '+Y(my*i/4).toFixed(1)+'H'+(W-8)+'" stroke="#e2e8f0"/><text x="'+(l-5)+'" y="'+(Y(my*i/4)+4).toFixed(1)+'" text-anchor="end">'+Math.round(my*i/4*10)/10+'</text>';
  for(i=0;i<=mx;i+=st5)h+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle">'+i+'</text>';
  h+=T.map(function(r){return '<circle cx="'+X(r.e).toFixed(1)+'" cy="'+Y(r.s).toFixed(1)+'" r="2.8" fill="'+gc(r.g)+'" opacity=".62"/>'}).join('');
  gs.forEach(function(g){var p=T.filter(function(r){return r.g===g}),n=p.length;if(n<3)return;var sx=0,sy=0,xy=0,xx=0,a=99,z=0;p.forEach(function(r){sx+=r.e;sy+=r.s;xy+=r.e*r.s;xx+=r.e*r.e;a=Math.min(a,r.e);z=Math.max(z,r.e)});var den=n*xx-sx*sx;if(!den)return;var m=(n*xy-sx*sy)/den,c=(sy-m*sx)/n,ya=Y(m*a+c),yz=Y(m*z+c),pt='M'+X(a).toFixed(1)+' '+ya.toFixed(1)+'L'+X(z).toFixed(1)+' '+yz.toFixed(1);
-  h+='<path d="'+pt+'" stroke="#fff" stroke-width="5"/><path d="'+pt+'" stroke="'+gc(g)+'" stroke-width="2.5"/>'});
+  h+='<path d="'+pt+'" stroke="#fff" stroke-width="5"/><path d="'+pt+'" stroke="'+gc(g)+'" stroke-width="2.5"/>';ends.push({g:g,x:X(z),y:yz})});
+ /* 線尾直接標職等，太近就往上推開 */
+ ends.sort(function(p,q){return q.y-p.y}).forEach(function(p,i){if(i&&ends[i-1].y-p.y<12)p.y=ends[i-1].y-12;h+='<text x="'+Math.min(p.x+4,W-18).toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" style="fill:'+(lite(gc(p.g))?'#0f172a':gc(p.g))+';font-weight:800;font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px">'+p.g+'</text>'});
  if(st.me&&st.me.e<=mx&&st.me.s<=my){var r=st.me.e>mx*.85;h+='<circle cx="'+X(st.me.e)+'" cy="'+Y(st.me.s)+'" r="7" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/><text x="'+(X(st.me.e)+(r?-11:11))+'" y="'+(Y(st.me.s)+4)+'" text-anchor="'+(r?'end':'start')+'" style="fill:#0f172a;font-weight:800;font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:4px">'+L('我','Me')+'</text>'}
  return chips('sser',SERS(P),st.sser)+'<div style="height:8px"></div>'+(gs.length?'<div class="chips lg" role="group">'+gs.map(function(g){return '<button type="button" data-off="'+g+'" style="--c:'+gc(g)+'" aria-pressed="'+!st.off[g]+'"><i></i>'+g+'</button>'}).join('')+'</div><svg class="sc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+L('年資與月薪散布圖','Experience vs salary scatter')+'">'+h+'</svg><p class="unit">'+L('橫軸：總工作年資（年）　縱軸：月薪（萬）　線：趨勢','X: years　Y: salary (×10k)　Line: trend')+'</p>':'<p class="empty">–</p>');
 }
@@ -177,7 +180,7 @@ function bmeCard(){
 }
 function braw(){var q=grdq(st.bq),y=yr();return srt(A.filter(function(r){return r.y===y&&(!st.bls||r.g[0]===st.bls)&&(!st.blg||r.g===st.blg)&&(st.blp===''||r.p===+st.blp)&&(!st.blk||r.k===+st.blk)&&(!q||(r.g+' '+r.k+' '+r.r+' '+r.u).indexOf(q)>=0)}),st.bsort,st.bdesc)}
 function brawTable(){var l=braw();return '<div class="scroll"><table class="raw">'+th([['g',L('職等','Grade')],['k',L('考績','Rating')],['p',L('升遷','Promo')],['r',L('調薪','Raise')],['u','RSU'],['o',L('狀態','Status')]],st.bsort,st.bdesc,'bs')+'<tbody>'+l.slice(0,st.bshow).map(function(r){return '<tr'+(r.o?' class="o"':'')+'><td>'+badge(r.g)+'</td><td>'+(r.k||'–')+'</td><td>'+(r.p?'✅':'–')+'</td><td class="v1">'+r.r+'%</td><td class="v2">$'+int(r.u)+'</td><td>'+stat(r)+'</td></tr>'}).join('')+'</tbody></table></div>'+foot(l,st.bshow,'bmore')}
-var RC=['','#94a3b8','#38bdf8','#6366f1','#a855f7','#db2777'];
+var RC=['','#c9b3f5','#ab88ee','#8b5fdd','#6a3bbd','#452184'];
 function bonView(){
  var y=yr(),all=A.filter(function(r){return r.y===y}),P=bpool(),mm=st.bme[y];
  var gb=function(a,v,sm,my){var b=group(a.filter(function(r){return r[v]>0}),'g');return boxChart(Object.keys(b).sort(cg).map(function(g){return{k:g,b:box(b[g].map(function(r){return r[v]})),my:my&&mm&&mm.g===g?mm[v]:0}}),v==='r'?f1:int,v==='r'?' %':' USD',sm)};
@@ -263,7 +266,7 @@ function guard(id){var i=$(id),w=$('w-'+id);if(!i||!w)return true;var t=half(i.v
  if(id==='xs'&&v>100)bad=L('⚠️ 你是山賊嗎？月薪請填「萬」為單位','⚠️ Are you a bandit? Enter salary in units of 10K NTD.');
  if(id==='xr'&&v>50)bad=L('⚠️ 你是山賊的兒子嗎？','⚠️ Are you the bandit’s son?');
  if(id==='xr'&&v<0)bad=L('⚠️ 別鬧了，沒那麼慘吧','⚠️ Come on, it can’t be that bad.');
- if(id==='xu'&&mode==='2026'&&v>0&&v<6000)note=L('請你確認單位是否正確（美元）','Please check the unit (USD).');
+ if(id==='xu'&&mode==='2026'&&v>=0&&v<6000)note=L('JE請你確認單位是否正確（美元）','Please check the unit (USD).');
  w.textContent=bad||note;w.className='warn'+(bad?' bad':'');i.setAttribute('aria-invalid',bad?'true':'false');var g=$('go');if(g)g.disabled=!!document.querySelector('#form [aria-invalid=true]');return !bad}
 function head(t){return '<div class="dh"><h2 id="dt">'+t+'</h2><button type="button" class="x" data-a="close" aria-label="'+L('關閉','Close')+'">×</button></div>'}
 function openForm(md){

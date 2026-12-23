@@ -89,9 +89,12 @@ function rpc(fn,args){return fetch(QB.url+'/rest/v1/rpc/'+fn,{method:'POST',head
 
 /* ---------- 圖表 ---------- */
 function niceMax(v){var steps=metric==='bonus'?[20000,40000,60000,100000,160000,200000,300000,400000,600000,800000,1000000,1600000,2000000]:[1,2,3,4,6,8,10,12,16,20,24];for(var i=0;i<steps.length;i++)if(v<=steps[i])return steps[i];return Math.ceil(v)}
-var GC={D1:'#a855f7',D2:'#6366f1',D3:'#7c3aed',D4:'#4c1d95',T1:'#ec4899',T2:'#f43f5e',T3:'#be123c',T4:'#831843',EA:'#38bdf8',EB:'#0284c7',E0:'#64748b',E1:'#fbbf24',E2:'#ea580c',E3:'#10b981',E4:'#8b5cf6',E5:'#1d4ed8',E6:'#1e293b',P1:'#a3e635',P2:'#84cc16',P3:'#65a30d',P4:'#4d7c0f',P5:'#365314',M1:'#14b8a6',M2:'#0f766e',M3:'#134e4a'},RC=['','#94a3b8','#38bdf8','#6366f1','#a855f7','#db2777'];
+/* 職等顏色：同職系同色系，職等越高越深（E 藍、T 粉、D 橘、M 綠、P 紫）。兩頁要一起改 */
+var GC={EA:'#64b3ee',EB:'#439dea',E0:'#3891e8',E1:'#2b84e6',E2:'#2467d0',E3:'#1f4db3',E4:'#1f3a8c',E5:'#1a2a63',E6:'#101a40',T1:'#f48bb4',T2:'#e54f8f',T3:'#b8246a',T4:'#7a1446',D1:'#f2a45f',D2:'#df7a1e',D3:'#ae5410',D4:'#74330c',M1:'#35b386',M2:'#128a61',M3:'#0a5a40',P1:'#b9a0f3',P2:'#9a78ea',P3:'#7b4fd6',P4:'#5a31ab',P5:'#3a1c78'};
 function gc(g){return GC[g]||'#64748b'}
-function badge(g){return '<span class="gb" style="--c:'+gc(g)+(/^(EA|E1|P1|P2|M1|E3)$/.test(g)?';--ct:#0f172a':'')+'">'+esc(g)+'</span>'}
+function lite(c){var n=parseInt(c.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140}
+function badge(g){var c=gc(g);return '<span class="gb" style="--c:'+c+(lite(c)?';--ct:#0f172a':'')+'">'+esc(g)+'</span>'}
+var RC=['','#8fd6b9','#55b893','#23946c','#0c6f4d','#084a34'];
 function boxChart(list,name,label){
  var k=metric,max=niceMax(Math.max.apply(null,list.map(function(r){return Math.max.apply(null,[r[k],r[k+'_q3']||0,r[k+'_hi']||0].concat(r[k+'_out']||[]))}))||1);
  var p=function(v){return (v/max*100).toFixed(2)+'%'},ax=function(v){return k==='bonus'?v/10000:v},T=[0,.25,.5,.75,1];
