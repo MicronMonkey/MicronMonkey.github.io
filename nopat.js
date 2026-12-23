@@ -9,8 +9,15 @@ function np(r,x,c){return op(r,x)*.845-c}
 /* 各機構。g：1 樂觀、0 中間、-1 悲觀（依 FY28 看法分）；q：FY27 Q2～Q4 換算後的數字，沒有就 null；
    k：FY28 獲利預估是市場平均的幾倍；z／ze：說明；u：來源。old=1 表示預估較舊。
    FY28 換算：市場平均營收 3,138 億 × 營業利益率 82.5% × (1 − 15.5%) = NOPAT，乘上 k，再扣花旗估的 FY28 資本支出 720 億，除以 4 季 */
-var CX4=155,F28=3138.1*.825*.845,CX28=720,EPS28=206.04;
-function h2(r){return [np(r,29,130),np(r,29,CX4)]}
+/* 資本支出來源（全年，億美元）。FY27 下半年每季 = (全年 − 公司說的上半年 240) ÷ 2，取三家平均。
+   FY28 Q1：花旗估 FY28 全年 720，假設從 FY27 Q4 起每季等幅增加，算出第一季 */
+var H1=240,CAPEX=[
+ {n:'市場平均',e:'Consensus',d:'12/15',a:545,u:'https://www.tikr.com/blog/microns-cfo-construction-will-be-approaching-around-half-of-our-spend-in-2027-not-great-for-lam-research'},
+ {n:'花旗',e:'Citi',d:'12/14',a:550,u:'https://www.ctee.com.tw/news/20261214702001-430704'},
+ {n:'瑞銀',e:'UBS',d:'9/26',a:510,u:'https://hk.investing.com/news/stock-market-news/article-1674782'}],
+ CXA=CAPEX.reduce(function(s,c){return s+c.a},0)/CAPEX.length,CX=(CXA-H1)/2,CXL=135,CXH=155,CX28=720,CX4=CX+(CX28/4-CX)/2.5;
+var F28=3138.1*.825*.845,EPS28=206.04;
+function h2(r){return [np(r,29,CX),np(r,29,CX4)]}
 function f28(s){return s.k==null?null:(F28*s.k-CX28)/4}
 var INST=[
  {g:1,n:'瑞銀',e:'UBS',d:'9/26',old:1,q:[null,null,null],k:274.97/EPS28,u:'https://hk.investing.com/news/stock-market-news/article-1674782',
@@ -19,21 +26,21 @@ var INST=[
   z:'FY27 營收 2,838 億，每股盈餘 184.54 美元，認為 DRAM 會更缺。FY28 每股盈餘 225.09 美元是 10 月初的數字。',ze:'FY27 revenue $283.8B, EPS $184.54; expects DRAM to get tighter. FY28 EPS of $225.09 dates from early October.'},
  {g:1,n:'大和',e:'Daiwa',d:'12/21',nl:1,q:[null].concat(h2(761.8)),u:'https://www.caiwennews.com/article/1757399.shtml',
   z:'由目標價 1,700 美元、本益比 9.2 倍回推，FY27 每股盈餘約 185 美元，和摩根士丹利幾乎一樣，所以圖上不另外畫線。',ze:'Its $1,700 target at 9.2× earnings implies FY27 EPS of about $185, almost the same as Morgan Stanley, so no separate line.'},
- {g:0,n:'市場平均',e:'Consensus',c:'#047857',d:'12/23',w:1,q:[np(685.5,26.4,130)].concat(h2(727.4)),k:1,u:'https://finance.yahoo.com/quote/MU/analysis/',
+ {g:0,n:'市場平均',e:'Consensus',c:'#047857',d:'12/23',w:1,q:[np(685.5,26.4,CX)].concat(h2(727.4)),k:1,u:'https://finance.yahoo.com/quote/MU/analysis/',
   z:'Yahoo 彙整約 27 位分析師：FY27 營收 2,776 億，FY28 營收 3,138 億。',ze:'Yahoo, about 27 analysts: FY27 revenue $277.6B, FY28 $313.8B.'},
  {g:0,n:'美銀',e:'BofA',c:'#b45309',d:'12/18',q:[null].concat(h2(752.5)),k:192.59*1.05/EPS28,u:'https://longbridge.com/en/news/308986678',
   z:'2027 日曆年營收約 2,938 億，2028 日曆年每股盈餘約 202 美元（12/14 的數字，加上財報後上調的 2% 和 5%）。',ze:'CY2027 revenue about $293.8B, CY2028 EPS about $202 (12/14 figures plus the 2% and 5% raises after results).'},
  {g:0,n:'摩根大通',e:'JPMorgan',d:'12/18',q:[null,null,null],k:196.01/EPS28,u:'https://www.techflowpost.com/en-US/article/36287/jpmorgan-micron-target-price-cut-to-1075',
   z:'FY28 每股盈餘從 230.51 下修到 196.01 美元，理由是 NAND 提早回到正常。報導對年度的說法前後不一。',ze:'FY28 EPS cut from $230.51 to $196.01 as NAND normalises early. The report is inconsistent about the year.'},
- {g:0,n:'高盛',e:'Goldman',c:'#0891b2',d:'12/4',q:[np(667,26.4,130),null,null],u:'https://cn.tradingview.com/news/gelonghui:e64f8ce4ae3f9:0/',
+ {g:0,n:'高盛',e:'Goldman',c:'#0891b2',d:'12/4',q:[np(667,26.4,CX),null,null],u:'https://cn.tradingview.com/news/gelonghui:e64f8ce4ae3f9:0/',
   z:'只找到 Q2 營收 667 億、毛利率 87%（財報前）。評級買進，但擔心 2028 年新增產能壓低價格。',ze:'Only Q2 found: $66.7B revenue, 87% margin (before results). Rated Buy, but worried about new capacity in 2028.'},
  {g:-1,n:'富國',e:'Wells Fargo',d:'9/23',old:1,q:[null,null,null],k:178/EPS28,u:'https://www.investing.com/news/analyst-ratings/wells-fargo-cuts-micron-stock-price-target-on-valuation-debate-93CH-4912544',
   z:'FY28 營收 2,878 億，每股盈餘 178 美元（9 月）。12/17 調降評級，認為獲利在 2028 年前後見頂。',ze:'FY28 revenue $287.8B, EPS $178 (September). Downgraded 12/17, seeing earnings peak around 2028.'},
- {g:-1,n:'伯恩斯坦',e:'Bernstein',c:'#a21caf',d:'12/7',q:[np(674,26.4,130)].concat(h2(776.5)),k:.74,u:'https://news.futunn.com/en/post/1006785424/a-turning-point-is-approaching-for-the-memory-chip-industry',
+ {g:-1,n:'伯恩斯坦',e:'Bernstein',c:'#a21caf',d:'12/7',q:[np(674,26.4,CX)].concat(h2(776.5)),k:.74,u:'https://news.futunn.com/en/post/1006785424/a-turning-point-is-approaching-for-the-memory-chip-industry',
   z:'FY27 營收 2,863 億是最高的，FY28 卻降到 2,554 億，營業利益比市場低 26%。認為 NAND 在 2027 年中、DRAM 在 2027 年底見頂。',ze:'Highest FY27 revenue ($286.3B), but FY28 falls to $255.4B with operating profit 26% below consensus. Sees NAND peaking mid-2027 and DRAM late 2027.'},
  {g:-1,n:'法國巴黎銀行',e:'BNP Paribas',d:'11/24',q:[null,null,null],k:.55,u:'https://www.investing.com/news/stock-market-news/bnp-paribas-cuts-micron-rating-on-risks-to-2028-hyperscaler-capacity-plans-5048466',
   z:'2028 日曆年獲利比市場低 45%，2029 年每股盈餘剩 86 美元。認為 2027 年中供需就接近平衡，開始跌價。',ze:'CY2028 earnings 45% below consensus, EPS bottoming at $86 in 2029. Sees supply matching demand from mid-2027, then falling prices.'}
-],GUIDE={n:'美光財測',e:'Micron guide',c:'#0f172a',q:[np(680,26.4,130),null,null]};
+],GUIDE={n:'美光財測',e:'Micron guide',c:'#0f172a',q:[np(680,26.4,CX),null,null]};
 var NX=[
  {y:'FY26',q:'Q1',op:61.36,t:829/6061,cx:50.04,ck:'a'},
  {y:'FY26',q:'Q2',op:161.35,t:2371/16160,cx:70.84,ck:'a'},
@@ -41,17 +48,17 @@ var NX=[
  {y:'FY26',q:'Q4',op:437.51,t:6583/44238,cx:117.33,ck:'a'},
  {y:'FY27',q:'Q1',op:527.63,t:8038/55249,cx:122.67,ck:'g'}, /* 下季資本支出：上半年約 240 億減 Q1 的 117.33 億 */
  /* 預估列用市場平均營收。lo、hi 直接填 NOPAT */
- {y:'FY27',q:'Q2',est:1,op:op(685.5,26.4),t:.155,cx:130,ck:'e',lo:np(665,26.4,130),hi:np(708.3,26.4,130)},
- {y:'FY27',q:'Q3',est:1,op:op(727.4,29),t:.155,cx:130,ck:'e',lo:np(662.9,29,130),hi:np(776.5,29,130)},
- {y:'FY27',q:'Q4',est:1,op:op(727.4,29),t:.155,cx:155,ck:'e',lo:np(662.9,29,180),hi:np(776.5,29,130)}
-],UPDATED='2026/12/23',NOW=4;
+ {y:'FY27',q:'Q2',est:1,op:op(685.5,26.4),t:.155,cx:CX,ck:'m',lo:np(665,26.4,CXH),hi:np(708.3,26.4,CXL)},
+ {y:'FY27',q:'Q3',est:1,op:op(727.4,29),t:.155,cx:CX,ck:'m',lo:np(662.9,29,CXH),hi:np(776.5,29,CXL)},
+ {y:'FY27',q:'Q4',est:1,op:op(727.4,29),t:.155,cx:CX4,ck:'c',lo:np(662.9,29,CX28/4),hi:np(776.5,29,CX)}
+],UPDATED='2026/12/24',NOW=4;
 var en=false;function L(z,e){return en?e:z}
 function nx(r){return r.op*(1-r.t)-r.cx}
 function lo(r){return r.lo==null?nx(r):r.lo}
 function hi(r){return r.hi==null?nx(r):r.hi}
 function v(x,d){return en?'$'+(x/10).toFixed(1)+'B':x.toFixed(d==null?0:d)}
 var AVG=NX.slice(0,4).reduce(function(s,r){return s+nx(r)},0)/4;
-function nextCx(i){var n=NX[i+1],q=n?n.y+' '+n.q:'FY28 Q1',k=NX[i].ck;return L('扣 '+q+' 資本支出（'+{a:'實際',g:'公司預估',e:'假設'}[k]+'）',q+' capex ('+{a:'actual',g:'guidance',e:'assumed'}[k]+')')}
+function nextCx(i){var n=NX[i+1],q=n?n.y+' '+n.q:'FY28 Q1',k=NX[i].ck;return L('扣 '+q+' 資本支出（'+{a:'實際',g:'公司預估',m:'三個來源平均',c:'由花旗預估推算'}[k]+'）',q+' capex ('+{a:'actual',g:'guidance',m:'average of 3 forecasts',c:'from Citi’s forecast'}[k]+')')}
 function brk(i){var r=NX[i],e=r.est?L('（市場平均預估）',' (consensus)'):'';
  return '<b class="nt">'+r.y+' '+r.q+e+'</b><span><i>'+L('營業利益','Operating income')+'</i><em>'+v(r.op,1)+'</em></span><span><i>'+L('扣稅（'+(r.t*100).toFixed(1)+'%）','Tax ('+(r.t*100).toFixed(1)+'%)')+'</i><em>−'+v(r.op*r.t,1)+'</em></span><span class="mid"><i>NOPAT</i><em>'+v(r.op*(1-r.t),1)+'</em></span><span><i>'+nextCx(i)+'</i><em>−'+v(r.cx,1)+'</em></span><span class="sum"><i>'+L('獎金池基礎','Pool base')+'</i><em>'+v(nx(r),1)+L(' 億美元','')+'</em></span>'}
 var FROM=2; /* 圖從 FY26 Q3 開始 */
@@ -88,16 +95,25 @@ function instTable(){return '<div class="scroll"><table class="raw"><thead><tr>'
 function say(){return [[1,'😀 '+L('樂觀：2028 年還會更好','Optimistic: 2028 is even better')],[0,'😐 '+L('中間：2028 年大致持平','Middle: 2028 roughly flat')],[-1,'😟 '+L('悲觀：景氣快到頂，2028 年前後下滑','Pessimistic: close to the peak, falling around 2028')]].map(function(g){return '<div class="ng" style="--c:'+GC3[g[0]]+'"><h4>'+g[1]+'</h4><ul>'+INST.filter(function(s){return s.g===g[0]}).map(function(s){return '<li><a href="'+s.u+'" target="_blank" rel="noopener">'+L(s.n,s.e)+'</a> <small>'+s.d+'</small> '+L(s.z,s.ze)+'</li>'}).join('')+'</ul></div>'}).join('')}
 function n1(x){return (en?x/10:x).toFixed(1)}
 function table(){return '<div class="scroll"><table class="raw"><thead><tr>'+[L('季度','Quarter'),L('營業利益','Op. income'),'NOPAT',L('下季資本支出','Next capex'),L('扣完','After capex')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+NX.map(function(r){return '<tr><td>'+r.y+' '+r.q+(r.est?'E':'')+'</td><td>'+n1(r.op)+'</td><td>'+n1(r.op*(1-r.t))+'</td><td>'+n1(r.cx)+'</td><td class="v2">'+n1(nx(r))+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function capexTable(){var R=function(u,z,e,d,y,a,q,k){var t=L(z,e);return '<tr'+(k?' style="font-weight:800"':'')+'><td>'+(u?'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>':t)+(d?' <small>'+d+'</small>':'')+'</td><td>'+y+'</td><td>'+n1(a)+'</td><td class="v2">'+n1(q)+'</td></tr>'};
+ return '<div class="scroll"><table class="raw"><thead><tr>'+[L('來源','Source'),L('期間','Period'),L('預估','Forecast'),L('每季','Quarterly')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+
+ R('https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf','美光','Micron','12/17',L('上半年','FY27 H1'),H1,NX[NOW].cx)+
+ CAPEX.map(function(c){return R(c.u,c.n,c.e,c.d,'FY27',c.a,(c.a-H1)/2)}).join('')+
+ R('','採用平均','Average used','','FY27',CXA,CX,1)+
+ R('https://www.guandian.hk/article/20261223/10105781.html','花旗','Citi','12/21','FY28',CX28,CX28/4)+
+ '</tbody></table></div>'}
 var sel=NOW,open=false;
 function render(isEn){en=isEn;var b=document.getElementById('nopat');if(!b)return;
- b.innerHTML='<h2>📈 '+L('季獎金的計算基礎：NOPAT − CAPEX','Bonus pool base: NOPAT − CAPEX')+'</h2><p class="d">'+L('NOPAT 是稅後營業利潤，再扣掉下一季的資本支出。單位：億美元。虛線是用各家公布的營收，套同一個公式換算，機構本身沒有公布這個數字。','NOPAT is after-tax operating profit; next quarter’s capex is then subtracted. In billions of US dollars. Dashed lines are converted from each firm’s published revenue with one formula; none of them publish this figure.')+'</p><div class="nk"><div><span>'+L('FY27 Q1（財報已出）','FY27 Q1 (reported)')+'</span><b>'+v(nx(NX[NOW]))+(en?'':' <small>億美元</small>')+'</b></div><div><span>'+L('是 FY26 每季平均的','vs FY26 quarterly average')+'</span><b>'+(nx(NX[NOW])/AVG).toFixed(1)+(en?'×':' <small>倍</small>')+'</b></div></div>'+chart(sel)+legend()+'<div class="nb" aria-live="polite">'+brk(sel)+'</div><p class="unit">'+L('點圖上的季度，看每一季怎麼算。','Tap a quarter to see its math.')+'</p><h3 class="h3">🏦 '+L('再往後看：FY28 每季平均','Further out: FY28 quarterly average')+'</h3><p class="d">'+L('FY27 各家看法接近，FY28 才真正分歧。FY28 是 2027 年 9 月到 2028 年 8 月。數字較粗略，看高低順序就好。','Views on FY27 are close; FY28 is where they disagree. FY28 runs from September 2027 to August 2028. Rough figures; focus on the order.')+'</p>'+bars()+'<h3 class="h3">'+L('各家數字（億美元）','All figures (US$ billions)')+'</h3><p class="d">'+L('FY28 是每季平均的約略值；* 是 9 月的舊預估。','FY28 is a rough quarterly average; * marks September estimates.')+'</p>'+instTable()+'<h3 class="h3">'+L('誰樂觀、誰悲觀','Who is optimistic, who is not')+'</h3>'+say()+
+ b.innerHTML='<h2>📈 '+L('季獎金的計算基礎：NOPAT − CAPEX','Bonus pool base: NOPAT − CAPEX')+'</h2><p class="d">'+L('NOPAT 是稅後營業利潤，再扣掉下一季的資本支出。單位：億美元。虛線是用各家公布的營收，套同一個公式換算，機構本身沒有公布這個數字。','NOPAT is after-tax operating profit; next quarter’s capex is then subtracted. In billions of US dollars. Dashed lines are converted from each firm’s published revenue with one formula; none of them publish this figure.')+'</p><div class="nk"><div><span>'+L('FY27 Q1（財報已出）','FY27 Q1 (reported)')+'</span><b>'+v(nx(NX[NOW]))+(en?'':' <small>億美元</small>')+'</b></div><div><span>'+L('是 FY26 每季平均的','vs FY26 quarterly average')+'</span><b>'+(nx(NX[NOW])/AVG).toFixed(1)+(en?'×':' <small>倍</small>')+'</b></div></div>'+chart(sel)+legend()+'<div class="nb" aria-live="polite">'+brk(sel)+'</div><p class="unit">'+L('點圖上的季度，看每一季怎麼算。','Tap a quarter to see its math.')+'</p><h3 class="h3">🏦 '+L('再往後看：FY28 每季平均','Further out: FY28 quarterly average')+'</h3><p class="d">'+L('FY27 各家看法接近，FY28 才真正分歧。FY28 是 2027 年 9 月到 2028 年 8 月。數字較粗略，看高低順序就好。','Views on FY27 are close; FY28 is where they disagree. FY28 runs from September 2027 to August 2028. Rough figures; focus on the order.')+'</p>'+bars()+'<h3 class="h3">'+L('各家數字（億美元）','All figures (US$ billions)')+'</h3><p class="d">'+L('FY28 是每季平均的約略值；* 是 9 月的舊預估。','FY28 is a rough quarterly average; * marks September estimates.')+'</p>'+instTable()+'<h3 class="h3">'+L('資本支出參考誰（億美元）','Capex sources (US$ billions)')+'</h3><p class="d">'+L('公司沒有公布 FY27 全年數字，只說下半年比上半年高，所以用三個來源的平均。FY27 的「每季」是扣掉上半年後，Q3、Q4 各多少；美光那列是 Q2。','Micron gives no full-year FY27 figure, only that the second half will be higher, so we average three sources. For FY27, “Quarterly” is Q3 and Q4 after removing the first half; the Micron row is Q2.')+'</p>'+capexTable()+'<h3 class="h3">'+L('誰樂觀、誰悲觀','Who is optimistic, who is not')+'</h3>'+say()+
  '<details class="more" id="nxD"'+(open?' open':'')+'><summary>'+L('每季算式和預估方法','Quarterly math and method')+'</summary>'+table()+'<ul class="nm"><li>'+[
  L('實際：用美光財報的 GAAP 營業利益和所得稅計算。下一季資本支出：FY26 用實際數，FY27 Q1 用公司預估。','Actual: from Micron’s reported GAAP operating income and tax. Next-quarter capex is actual for FY26 and company guidance for FY27 Q1.'),
  L('預估共用條件：毛利率 87%（公司說全年相近）、稅率 15.5%（公司預估）、GAAP 營業費用 Q2 26.4 億，Q3、Q4 各約 29 億。','Shared assumptions: 87% gross margin (Micron expects similar levels all year), 15.5% tax (company guidance), GAAP opex of $2.64B in Q2 and about $2.9B in Q3 and Q4.'),
  L('多數機構只公布全年營收，所以扣掉 Q1 實際和 Q2 預估後，平均分給剩下的季度。','Most firms give full-year revenue only, so what remains after Q1 actual and the Q2 estimate is split evenly.'),
  L('FY28：先用市場平均營收 3,138 億、營業利益率 82.5% 算出 NOPAT，再依各家獲利預估和市場平均的比例調整，扣掉花旗估的 FY28 資本支出 720 億，除以 4 季。美銀和法巴用的是日曆年。','FY28: consensus revenue of $313.8B at an 82.5% operating margin gives NOPAT, scaled by each firm’s earnings versus consensus, minus Citi’s FY28 capex estimate of $72B, divided by 4. BofA and BNP use calendar years.'),
- L('資本支出：Q3、Q4 沒有單季官方數字，公司只說下半年比上半年高，這裡假設每季 130 億。FY28 Q1 假設 155 億，介於 130 億和花旗預估的 FY28 平均每季 180 億之間。','Capex: Micron gives no Q3 or Q4 figure, only that the second half will be higher; we assume $13B a quarter. FY28 Q1 is set at $15.5B, between $13B and Citi’s FY28 average of $18B a quarter.'),
- L('綠色區間：最低到最高的營收預估，Q4 再加上資本支出 130～180 億的差異。','Green band: lowest to highest analyst revenue, plus $13–18B of capex in Q4.'),
+ L('資本支出 Q3、Q4：全年預估扣掉上半年 240 億，再平均分兩季。各家可能沒扣政府補助（FY26 約 33 億），所以實際可能低一點。伯恩斯坦 10 月估全年 450 億，低於公司的說法（上半年 240 億、下半年更高），所以沒有採用。','Q3 and Q4 capex: full-year forecast minus $24B for the first half, split evenly. Forecasts may be before government incentives (about $3.3B in FY26), so the real figure may be a bit lower. Bernstein’s October figure of $45B is left out because it falls below what Micron has said.'),
+ L('資本支出 FY28 Q1：只找到花旗的 FY28 全年 720 億。假設從 FY27 Q4 起每季等幅增加，算出第一季約 '+Math.round(CX4)+' 億。','FY28 Q1 capex: Citi’s $72B for FY28 is the only forecast we found. Assuming equal steps up from FY27 Q4 gives about $'+(CX4/10).toFixed(1)+'B.'),
+ L('綠色區間：最低到最高的營收預估，加上資本支出高低的差異（Q2、Q3 扣 135～155 億，Q4 扣 '+Math.round(CX)+'～180 億）。','Green band: lowest to highest revenue forecasts and capex ($13.5–15.5B for Q2 and Q3, $'+(CX/10).toFixed(1)+'–18B for Q4).'),
+ L('公式：媒體報導寫的是「稅後淨利」扣掉公司預估的下一季資本支出，這裡用的是稅後營業利潤（NOPAT）。如果用稅後淨利，FY27 Q1 是 472.1 − 122.7 = 349.4 億，比圖上多 21 億，差在利息和投資收益。','Formula: press reports say net income after tax minus Micron’s forecast capex for the next quarter; we use after-tax operating profit (NOPAT). With net income, FY27 Q1 would be $34.9B, $2.1B higher, because of interest and investment gains.'),
  L('獎金不會等比例增加。美光曾舉例，獲利 2 倍時獎金約 1.7 倍。','The bonus does not rise one-for-one. Micron’s own example: 2× profit, about 1.7× bonus.')].join('</li><li>')+'</li></ul><p class="d">'+L('實際數字來源：','Actuals: ')+'<a href="https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm" target="_blank" rel="noopener">'+L('美光 FY27 Q1 財報','Micron FY27 Q1 results')+'</a></p></details><p class="d nn">'+L('光光猴依公開資料估算，不是美光公布的數字，也不代表你的獎金金額。更新：','Estimated by us from public data. Not published by Micron and not a forecast of your bonus. Updated: ')+UPDATED+'</p>'}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-nx]');if(r)pick(+r.dataset.nx)});
 document.addEventListener('keydown',function(e){var r=e.target.closest&&e.target.closest('[data-nx]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+r.dataset.nx);document.querySelector('[data-nx="'+sel+'"]').focus()}});
