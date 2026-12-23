@@ -26,7 +26,7 @@
 var QB={
  url:'https://srqbvnrkthjwbkyjkbgc.supabase.co',
  key:'sb_publishable_H8Hab-L05fz-rloMdPm9tg_rJstQ4fM', /* 公開金鑰，只能呼叫統計函式 */
- PERIODS:[{id:'2027-01',label:'2027 年 1 月發放',en:'paid January 2027'}]
+ PERIODS:[{id:'2027-01',label:'Q1・1/29 發放',en:'Q1, paid Jan 29'}]
 };
 </script>
 <link rel="stylesheet" href="salary-ui.css?v=4">
@@ -214,7 +214,7 @@ $('body').addEventListener('mouseover',function(e){var b=e.target.closest('.col'
 /* ---------- 表單 ---------- */
 var dlg=$('dlg');
 function fld(id,t,hint,ph,unit){var c='<input id="'+id+'" type="text" placeholder="'+ph+'" autocomplete="off" aria-describedby="e-'+id+'" '+(unit?'inputmode="numeric"':'maxlength="4" autocapitalize="characters" spellcheck="false"')+'>';return '<div class="f"><label for="'+id+'">'+t+'<small>'+hint+'</small></label>'+(unit?'<div class="money">'+c+'<span>'+unit+'</span></div>':c)+'<p class="err" id="e-'+id+'"></p></div>'}
-function formHTML(m){return '<div class="dh"><h2 id="dt">💰 '+(m?L('修改我的季獎金','Edit my quarterly bonus'):L('匿名填寫季獎金','Share quarterly bonus anonymously'))+'</h2><button type="button" class="x" id="close" aria-label="'+L('關閉','Close')+'">×</button></div><p class="d">'+L('只要 4 個數字，建立最透明的季獎金分布！','Just 4 numbers to build the most transparent bonus distribution!')+'</p>'+
+function formHTML(m){return '<div class="dh"><h2 id="dt">💰 '+(m?L('修改我的季獎金','Edit my quarterly bonus'):L('匿名填寫季獎金','Share quarterly bonus anonymously'))+'</h2><button type="button" class="x" id="close" aria-label="'+L('關閉','Close')+'">×</button></div><p class="d">'+'<b>'+L(period.label,period.en)+'</b>'+L('。只要 4 個數字，建立最透明的季獎金分布！','. Just 4 numbers to build the most transparent bonus distribution!')+'</p>'+
  fld('grade',L('職等（Grade）','Grade'),L('兩位文字，如：EA / E2 / T1 / M1','2 characters, e.g. EA / E2 / T1 / M1'),L('例：EA、M1','e.g. EA, M1'))+
  '<fieldset class="f"><legend>'+L('考績（Ranking）','Rating')+'<small>1～5</small></legend><div class="pick" id="rate">'+[1,2,3,4,5].map(function(r){return '<label><input type="radio" name="rating" value="'+r+'" aria-label="'+L('考績 ','Rating ')+r+'"><span>'+r+'</span></label>'}).join('')+'</div><p class="err" id="e-rating"></p></fieldset>'+
  fld('salary',L('月薪','Monthly salary'),L('底薪，不含加班費；單位：元，如：60000','base pay, no overtime; in NT$, e.g. 60000'),L('例：60,000','e.g. 60,000'),L('元','NT$'))+
