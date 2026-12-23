@@ -185,7 +185,7 @@ function render(){
  var mc=mineCard(s),o=s.overall;
  h+='<section class="hero"><span>💰 '+L('季獎金總填寫人數・'+period.label,'Quarterly bonus respondents, '+(period.en||period.id))+'</span><span class="big">'+s.total+' <small>'+L('筆',s.total===1?'entry':'entries')+'</small></span>'+(o?'<div class="tot"><ul style="grid-template-columns:1fr 1fr"><li>'+L('等於幾個月月薪（中位數）','Median, in months of salary')+'<b>'+mth(o.months)+'</b></li><li>'+L('季獎金中位數','Median bonus')+'<b>'+money(o.bonus)+'</b></li></ul></div>':'')+'<button type="button" data-a="edit">'+(mine()&&!DEMO?L('✏️ 修改我的季獎金','✏️ Edit my bonus'):L('📝 匿名填寫我的季獎金','📝 Share my bonus anonymously'))+'</button></section>'+mc;
  if(!s.overall){
-  h+='<section class="card"><h2>'+(s.total?L('目前 '+s.total+' 人填寫',ppl(s.total)+' so far'):L('還沒有人填寫','No entries yet'))+'</h2><p class="empty">'+L('再 '+(3-s.total)+' 人就會出現第一批統計。同一職等或同一考績滿 3 人，就會顯示該組的中位數。',(3-s.total)+' more needed for the first stats. Each grade or rating shows its median once it has 3 people.')+'</p><p class="empty"><a href="?demo=1" style="color:var(--ac);font-weight:700">'+L('先看示範圖表長什麼樣子','See what the charts look like (demo)')+'</a></p></section>';
+  h+='<section class="card"><h2>'+(s.total?L('目前 '+s.total+' 人填寫',ppl(s.total)+' so far'):L('還沒有人填寫','No entries yet'))+'</h2><p class="empty">'+L('再 '+(3-s.total)+' 人就會出現第一批統計。同一職等或同一考績滿 3 人，就會顯示該組的中位數。',(3-s.total)+' more needed for the first stats. Each grade or rating shows its median once it has 3 people.')+'</p></section>';
   $('body').innerHTML=h+rawCard();return;
  }
  var bo=metric==='bonus',ALL=L('全部','All');
