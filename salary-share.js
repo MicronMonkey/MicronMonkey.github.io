@@ -20,7 +20,7 @@ function draw(){
  c.font='800 '+Math.round(s*.42)+'px '+F;var pw=c.measureText('PR ').width;
  tx(c,'PR',120,y,Math.round(s*.42),800,'#fcd34d');tx(c,String(a.p),120+pw,y,s,800,'#fcd34d');
  function bar(yy,p,h){rr(c,120,yy,840,h,h/2);c.fillStyle='rgba(255,255,255,.28)';c.fill();rr(c,120,yy,Math.max(h,840*p/100),h,h/2);c.fillStyle='#fcd34d';c.fill()}
- bar(y+44,a.p,26);tx(c,a.s,120,y+122,38,600,'#fff','left',840);
+ bar(y+44,a.p,26);var bx=120+Math.min(820,Math.max(20,840*a.p/100)),by=y+57;c.beginPath();c.arc(bx,by,30,0,7);c.fillStyle='#fde047';c.fill();c.lineWidth=5;c.strokeStyle='#0f172a';c.stroke();tx(c,L('我','Me'),bx,by+(o.en?10:12),o.en?28:34,800,'#0f172a','center');tx(c,a.s,120,y+134,38,600,'#fff','left',840);
  if(b){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(120,752,840,2);tx(c,showG?b.kg:b.k,120,816,36,600,'#fff','left',560);tx(c,b.s,120,866,30,400,'#fff','left',560);tx(c,'PR '+b.p,960,852,76,800,'#fcd34d','right',300)}
  tx(c,L('你排第幾？匿名就能查','Where do you rank? Check anonymously'),540,976,36,700,'#0f172a','center',960);
  tx(c,o.url,540,1028,32,600,'#1d4ed8','center',960);

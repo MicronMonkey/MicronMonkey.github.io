@@ -29,7 +29,7 @@ var QB={
  PERIODS:[{id:'2027-01',label:'Q1・1/29 發放',en:'Q1, paid Jan 29'}]
 };
 </script>
-<link rel="stylesheet" href="salary-ui.css?v=5">
+<link rel="stylesheet" href="salary-ui.css?v=6">
 </head>
 <body data-t="qb">
 <div class="wrap">
@@ -45,7 +45,7 @@ var QB={
 <button id="up" type="button" hidden>↑</button>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate></form></dialog>
-<script src="salary-share.js?v=1"></script>
+<script src="salary-share.js?v=2"></script>
 <script src="nopax.js?v=1"></script>
 
 <script>
@@ -79,7 +79,8 @@ function frame(){
 }
 function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=Array.from(b,function(x){return(x+256).toString(16).slice(1)}).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}
 function K(){return 'mm-qbonus-'+period.id}
-function mine(){if(DEMO)return null;try{return JSON.parse(get(K())||'null')}catch(e){return null}}
+/* 示範模式放一個假的「我」，讓人看得到黃點長什麼樣子 */
+function mine(){if(DEMO)return{grade:'E2',rating:3,salary:72000,bonus:198000};try{return JSON.parse(get(K())||'null')}catch(e){return null}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function half(s){return String(s||'').replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)})}
 function digits(s){return half(s).replace(/\D/g,'')}
@@ -99,11 +100,14 @@ function niceMax(v){var steps=metric==='bonus'?[20000,40000,60000,100000,160000,
 /* 職等顏色：同職系同色系，職等越高越深（E 藍、T 粉、D 橘、M 綠、P 紫）。兩頁要一起改 */
 var GC={EA:'#64b3ee',EB:'#439dea',E0:'#3891e8',E1:'#2b84e6',E2:'#2467d0',E3:'#1f4db3',E4:'#1f3a8c',E5:'#1a2a63',E6:'#101a40',T1:'#f48bb4',T2:'#e54f8f',T3:'#b8246a',T4:'#7a1446',D1:'#f2a45f',D2:'#df7a1e',D3:'#ae5410',D4:'#74330c',M1:'#35b386',M2:'#128a61',M3:'#0a5a40',P1:'#b9a0f3',P2:'#9a78ea',P3:'#7b4fd6',P4:'#5a31ab',P5:'#3a1c78'};
 function gc(g){return GC[g]||'#64748b'}
+/* 圖上的「我」：黃色圓點，和薪情平台一致 */
+function ME(st){return '<em class="md"'+(st?' style="'+st+'"':'')+'>'+L('我','Me')+'</em>'}
+function myv(){var m=mine();return m?(metric==='bonus'?m.bonus:m.bonus/m.salary):0}
 function lite(c){var n=parseInt(c.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140}
 function badge(g){var c=gc(g);return '<span class="gb" style="--c:'+c+(lite(c)?';--ct:#0f172a':'')+'">'+esc(g)+'</span>'}
 var RC=['','#8fd6b9','#55b893','#23946c','#0c6f4d','#084a34'];
-function boxChart(list,name,label){
- var k=metric,max=niceMax(Math.max.apply(null,list.map(function(r){return Math.max.apply(null,[r[k],r[k+'_q3']||0,r[k+'_hi']||0].concat(r[k+'_out']||[]))}))||1);
+function boxChart(list,name,label,isMe){
+ var k=metric,my=myv(),hit=isMe&&my&&list.some(isMe),max=niceMax(Math.max.apply(null,[hit?my:0].concat(list.map(function(r){return Math.max.apply(null,[r[k],r[k+'_q3']||0,r[k+'_hi']||0].concat(r[k+'_out']||[]))})))||1);
  var p=function(v){return (v/max*100).toFixed(2)+'%'},ax=function(v){return k==='bonus'?(en?v/1000+'K':v/10000):v},T=[0,.25,.5,.75,1];
  var one=function(v){return k==='bonus'?mon(v):(+v).toFixed(1)};
  return '<div class="bx"><div class="bx-y" aria-hidden="true">'+T.map(function(t){return '<span style="bottom:'+t*100+'%">'+ax(max*t)+'</span>'}).join('')+'</div><div class="bx-s"><div class="bx-p"><div class="bx-g">'+T.map(function(t){return '<i style="bottom:'+t*100+'%"></i>'}).join('')+'</div>'+list.map(function(r){
@@ -111,26 +115,27 @@ function boxChart(list,name,label){
   var tt=name(r)+L('（'+r.n+' 人）',' ('+r.n+')'),T2=[[L('中位數','Median'),fmt(r[k])]];
   if(has){T2.push([L('箱子','Middle 50%'),one(q1)+'～'+fmt(q3)]);if(lo!=null)T2.push([L('最低','Lowest'),fmt(lo)],[L('最高','Highest'),fmt(hi)]);if(o.length)T2.push([L('離群值','Outliers'),o.slice(0,8).map(one).join(L('、',', '))+(o.length>8?L(' 等 '+o.length+' 個',' … '+o.length+' total'):'')+(k==='bonus'?L(' 萬',''):L(' 個月',' months'))])}
   else T2.push(['',L('滿 5 人才會畫出箱型圖','A box plot needs 5 people')]);
+  if(hit&&isMe(r))T2.push([L('我','Me'),fmt(my)]);
   var tip=JSON.stringify([tt,T2]),al=tt+' '+T2.map(function(x){return x.join(' ')}).join(', ');
   var g='';
   if(has){
    if(lo!=null)g+='<i class="stem" style="bottom:'+p(lo)+';height:'+p(q1-lo)+'"></i><i class="cap" style="bottom:'+p(lo)+'"></i><i class="stem" style="bottom:'+p(q3)+';height:'+p(hi-q3)+'"></i><i class="cap" style="bottom:'+p(hi)+'"></i>';
    g+='<i class="box" style="bottom:'+p(q1)+';height:'+p(q3-q1)+'"></i>';
   }
-  g+='<i class="med'+(has?'':' solo')+'" style="bottom:'+p(r[k])+'"></i>'+o.map(function(v){return '<i class="out" style="bottom:'+p(v)+'"></i>'}).join('');
+  g+='<i class="med'+(has?'':' solo')+'" style="bottom:'+p(r[k])+'"></i>'+o.map(function(v){return '<i class="out" style="bottom:'+p(v)+'"></i>'}).join('')+(hit&&isMe(r)?'<i class="my" style="bottom:'+p(my)+'"></i>'+ME('bottom:'+p(my)):'');
   return '<button type="button" class="col" style="--c:'+(r.grade?gc(r.grade):RC[r.rating])+'" data-tip="'+esc(tip)+'" aria-label="'+esc(al)+'"><span class="bx-c">'+g+'</span><span class="g">'+esc(label(r))+'</span><span class="m">'+one(r[k])+'</span><span class="n">'+r.n+L(' 人','')+'</span></button>';
  }).join('')+'</div></div></div><p class="unit">'+L('單位：'+(k==='bonus'?'萬元':'個月月薪')+'。下方數字是中位數，點箱子看細節。','Unit: '+(k==='bonus'?'thousand NT$':'months of salary')+'. Number = median. Tap a box for details.')+'</p><p class="tip" aria-live="polite"></p>';
 }
-function LEG(){return '<details class="how"><summary>'+L('怎麼看箱型圖','How to read this')+'</summary><div class="legend"><svg width="34" height="104" viewBox="0 0 34 104" aria-hidden="true"><g stroke="#047857" stroke-width="2"><path d="M17 20V38M17 72V92M10 20H24M10 92H24" fill="none"/><rect x="6" y="38" width="22" height="34" rx="3" fill="#a7f3d0"/></g><path d="M6 55H28" stroke="#0f172a" stroke-width="3"/><circle cx="17" cy="6" r="4" fill="#047857"/></svg><ul><li><b>'+L('圓點','Dot')+'</b> '+L('離群值，特別高或低的人','Outlier: unusually high or low')+'</li><li><b>'+L('上下橫線','Whiskers')+'</b> '+L('扣掉離群值後的最高、最低','Highest and lowest without outliers')+'</li><li><b>'+L('箱子','Box')+'</b> '+L('中間 50% 的人（第 25～75 百分位）','Middle 50% of people (25th–75th percentile)')+'</li><li><b>'+L('黑線','Black line')+'</b> '+L('中位數，排在正中間的人','Median: the person in the middle')+'</li></ul></div></details>'}
+function LEG(){return '<details class="how"><summary>'+L('怎麼看箱型圖','How to read this')+'</summary><div class="legend"><svg width="34" height="104" viewBox="0 0 34 104" aria-hidden="true"><g stroke="#047857" stroke-width="2"><path d="M17 20V38M17 72V92M10 20H24M10 92H24" fill="none"/><rect x="6" y="38" width="22" height="34" rx="3" fill="#a7f3d0"/></g><path d="M6 55H28" stroke="#0f172a" stroke-width="3"/><circle cx="17" cy="6" r="4" fill="#047857"/></svg><ul><li><b>'+L('圓點','Dot')+'</b> '+L('離群值，特別高或低的人','Outlier: unusually high or low')+'</li><li><b>'+L('上下橫線','Whiskers')+'</b> '+L('扣掉離群值後的最高、最低','Highest and lowest without outliers')+'</li><li><b>'+L('箱子','Box')+'</b> '+L('中間 50% 的人（第 25～75 百分位）','Middle 50% of people (25th–75th percentile)')+'</li><li><b>'+L('黑線','Black line')+'</b> '+L('中位數，排在正中間的人','Median: the person in the middle')+'</li><li>'+ME()+' '+L('你的位置，填寫後就會出現','You, once you submit')+'</li></ul></div></details>'}
 function mix(t){var a=[209,250,229],b=[4,120,87];return 'rgb('+a.map(function(x,i){return Math.round(x+(b[i]-x)*t)}).join(',')+')'}
 function heat(cells){
  var gs=[];cells.slice().sort(byGrade).forEach(function(c){if(gs.indexOf(c.grade)<0)gs.push(c.grade)});
  var vs=cells.map(function(c){return c[metric]}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);
  return '<table class="heat full"><thead><tr><th scope="col" style="text-align:left">'+L('職等','Grade')+'</th>'+[1,2,3,4,5].map(function(r){return '<th scope="col">'+L('考績 ','R')+r+'</th>'}).join('')+'</tr></thead><tbody>'+gs.map(function(g){
   return '<tr><th scope="row">'+badge(g)+'</th>'+[1,2,3,4,5].map(function(r){
-   var c=cells.filter(function(x){return x.grade===g&&x.rating===r})[0];if(!c)return '<td class="no" aria-label="'+L('資料不足','Not enough data')+'">–</td>';
+   var c=cells.filter(function(x){return x.grade===g&&x.rating===r})[0],m=mine(),I=m&&m.grade===g&&m.rating===r;if(!c)return '<td class="no'+(I?' im':'')+'" aria-label="'+L('資料不足','Not enough data')+'">–'+(I?ME():'')+'</td>';
    var t=hi>lo?(c[metric]-lo)/(hi-lo):.5;
-   return '<td style="background:'+mix(t)+';color:'+(t>.55?'#fff':'#0f172a')+'">'+(metric==='bonus'?mon(c.bonus):(+c.months).toFixed(1))+'<small>'+c.n+L(' 人','')+'</small></td>';
+   return '<td'+(I?' class="im"':'')+' style="background:'+mix(t)+';color:'+(t>.55?'#fff':'#0f172a')+'">'+(I?ME():'')+(metric==='bonus'?mon(c.bonus):(+c.months).toFixed(1))+'<small>'+c.n+L(' 人','')+'</small></td>';
   }).join('')+'</tr>'}).join('')+'</tbody></table>';
 }
 function hist(h){
@@ -138,8 +143,8 @@ function hist(h){
  h.forEach(function(x){var k=Math.floor(x.from/step)*step;m[k]=(m[k]||0)+x.n});
  max=Math.max.apply(null,Object.keys(m).map(function(k){return m[k]}));
  for(var k=Math.floor(a/step)*step;k<=b+1e-9;k+=step)out.push([k,m[k]||0]);
- var peak=max,every=Math.ceil(out.length/8);
- return '<div class="hist" role="img" aria-label="'+esc(out.filter(function(o){return o[1]}).map(function(o){return o[0]+L(' 到 ',' to ')+(o[0]+step)+L(' 個月 ',' months: ')+ppl(o[1])}).join(L('，',', ')))+'">'+out.map(function(o){return '<div title="'+o[0]+'～'+(o[0]+step)+L(' 個月：',' months: ')+ppl(o[1])+'">'+(o[1]?o[1]:'')+'<i style="height:'+(o[1]/peak*118)+'px"></i></div>'}).join('')+'</div><div class="histx" aria-hidden="true">'+out.map(function(o,i){return '<span>'+(i%every?'':o[0])+'</span>'}).join('')+'</div><p class="unit">'+L('獎金等於幾個月月薪（每格 '+step+' 個月，例如「2」是 2～'+(2+step)+' 個月）','Bonus in months of salary (each bar = '+step+' month; “2” means 2–'+(2+step)+')')+'</p>';
+ var M=mine(),mm=M?M.bonus/M.salary:-1,peak=max,every=Math.ceil(out.length/8);
+ return '<div class="hist" role="img" aria-label="'+esc(out.filter(function(o){return o[1]}).map(function(o){return o[0]+L(' 到 ',' to ')+(o[0]+step)+L(' 個月 ',' months: ')+ppl(o[1])}).join(L('，',', ')))+'">'+out.map(function(o){return '<div title="'+o[0]+'～'+(o[0]+step)+L(' 個月：',' months: ')+ppl(o[1])+'">'+(o[1]?o[1]:'')+'<i style="height:'+(o[1]/peak*118)+'px"></i></div>'}).join('')+'</div><div class="histx" aria-hidden="true">'+out.map(function(o,i){return '<span>'+(i%every&&!(mm>=o[0]&&mm<o[0]+step)?'':o[0])+(mm>=o[0]&&mm<o[0]+step?ME():'')+'</span>'}).join('')+'</div><p class="unit">'+L('獎金等於幾個月月薪（每格 '+step+' 個月，例如「2」是 2～'+(2+step)+' 個月）','Bonus in months of salary (each bar = '+step+' month; “2” means 2–'+(2+step)+')')+'</p>';
 }
 function table(s){
  function tr(n,r){var rg=function(k,f){return r[k+'_q1']!=null?f(r[k+'_q1'])+'～'+f(r[k+'_q3']):'–'},one=function(v){return (+v).toFixed(1)},lh=function(k,f){return r[k+'_lo']!=null?f(r[k+'_lo'])+'～'+f(r[k+'_hi']):'–'};
@@ -168,16 +173,16 @@ function mineCard(s){
  if(g){var d=Math.round((mo-g.months)*10)/10;line=L('同職等 '+G+' 的中位數是 ','The '+G+' median is ')+money(g.bonus)+L('、',', ')+mth(g.months)+L('。','. ')+(d===0?L('你的月數和中位數差不多。','You are about at the median.'):L('你比中位數'+(d>0?'多 ':'少 ')+Math.abs(d).toFixed(1)+' 個月。','You are '+Math.abs(d).toFixed(1)+' months '+(d>0?'above':'below')+' it.'))}
  else line=L(G+' 還沒滿 3 人，邀同職等的同事一起填就看得到比較。',G+' has fewer than 3 people. Invite coworkers in your grade to compare.');
  var pr='';share=[];
- if(raw&&raw.rows){var gl=raw.rows.filter(function(x){return x.grade===m.grade}),B=function(t,k,kg,l){var w=l.length?Math.round(l.filter(function(x){return x.months<mo}).length/l.length*100):0,p=l.length<5?0:Math.min(99,Math.max(1,w));if(p)share.push({k:k,kg:kg,p:p,s:L('贏過 '+w+'% 的人','Above '+w+'% of people')});return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i></i>':'<b class="s">'+L('資料太少','Too few')+'</b>')+'<small>'+L('共 '+l.length+' 人','of '+ppl(l.length))+'</small></div>'};
+ if(raw&&raw.rows){var gl=raw.rows.filter(function(x){return x.grade===m.grade}),B=function(t,k,kg,l){var w=l.length?Math.round(l.filter(function(x){return x.months<mo}).length/l.length*100):0,p=l.length<5?0:Math.min(99,Math.max(1,w));if(p)share.push({k:k,kg:kg,p:p,s:L('贏過 '+w+'% 的人','Above '+w+'% of people')});return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i>'+ME('left:'+p+'%')+'</i>':'<b class="s">'+L('資料太少','Too few')+'</b>')+'<small>'+L('共 '+l.length+' 人','of '+ppl(l.length))+'</small></div>'};
   pr='<div class="res">'+B('🏅 '+L('同職等 '+G+' 的月數','Months, among '+G),L('獎金月數・同職等','Bonus months, my grade'),L('獎金月數・同職等 '+m.grade,'Bonus months, among '+m.grade),gl)+B('🐒 '+L('全部人的月數','Months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),raw.rows)+'</div>'+(share.length?'<button class="btn shr" type="button" data-a="share">📤 '+L('產生 PR 分享卡（不含金額）','Make a PR share card (no amounts)')+'</button>':'')}
  else pr='<p class="d" style="margin-top:8px">'+L('逐筆資料滿 50 筆後，這裡會顯示你的 PR 值。','Your PR appears here once there are 50 entries.')+'</p>';
- return '<section class="card dark mine"><h2>📍 '+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn pri" type="button" data-a="edit">'+L('修改','Edit')+'</button><button class="btn" type="button" data-a="withdraw">'+L('撤回資料','Withdraw')+'</button><button class="btn" type="button" data-a="forget">'+L('清除這支手機的紀錄','Clear this device’s record')+'</button></div></section>';
+ return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn pri" type="button" data-a="edit">'+L('修改','Edit')+'</button><button class="btn" type="button" data-a="withdraw">'+L('撤回資料','Withdraw')+'</button><button class="btn" type="button" data-a="forget">'+L('清除這支手機的紀錄','Clear this device’s record')+'</button></div></section>';
 }
 function card(t,d,b){return '<section class="card"><h2>'+t+'</h2><p class="d">'+d+'</p>'+b+'</section>'}
 function render(){
  var s=stats,h='';if(!s)return;
  var mc=mineCard(s),o=s.overall;
- h+='<section class="hero"><span>💰 '+L('季獎金總填寫人數・'+period.label,'Quarterly bonus respondents, '+(period.en||period.id))+'</span><span class="big">'+s.total+' <small>'+L('筆',s.total===1?'entry':'entries')+'</small></span>'+(o?'<div class="tot"><ul style="grid-template-columns:1fr 1fr"><li>'+L('等於幾個月月薪（中位數）','Median, in months of salary')+'<b>'+mth(o.months)+'</b></li><li>'+L('季獎金中位數','Median bonus')+'<b>'+money(o.bonus)+'</b></li></ul></div>':'')+'<button type="button" data-a="edit">'+(mine()?L('✏️ 修改我的季獎金','✏️ Edit my bonus'):L('📝 匿名填寫我的季獎金','📝 Share my bonus anonymously'))+'</button></section>'+mc;
+ h+='<section class="hero"><span>💰 '+L('季獎金總填寫人數・'+period.label,'Quarterly bonus respondents, '+(period.en||period.id))+'</span><span class="big">'+s.total+' <small>'+L('筆',s.total===1?'entry':'entries')+'</small></span>'+(o?'<div class="tot"><ul style="grid-template-columns:1fr 1fr"><li>'+L('等於幾個月月薪（中位數）','Median, in months of salary')+'<b>'+mth(o.months)+'</b></li><li>'+L('季獎金中位數','Median bonus')+'<b>'+money(o.bonus)+'</b></li></ul></div>':'')+'<button type="button" data-a="edit">'+(mine()&&!DEMO?L('✏️ 修改我的季獎金','✏️ Edit my bonus'):L('📝 匿名填寫我的季獎金','📝 Share my bonus anonymously'))+'</button></section>'+mc;
  if(!s.overall){
   h+='<section class="card"><h2>'+(s.total?L('目前 '+s.total+' 人填寫',ppl(s.total)+' so far'):L('還沒有人填寫','No entries yet'))+'</h2><p class="empty">'+L('再 '+(3-s.total)+' 人就會出現第一批統計。同一職等或同一考績滿 3 人，就會顯示該組的中位數。',(3-s.total)+' more needed for the first stats. Each grade or rating shows its median once it has 3 people.')+'</p><p class="empty"><a href="?demo=1" style="color:var(--ac);font-weight:700">'+L('先看示範圖表長什麼樣子','See what the charts look like (demo)')+'</a></p></section>';
   $('body').innerHTML=h+rawCard();return;
@@ -186,9 +191,9 @@ function render(){
  h+='<div class="seg" role="group" aria-label="'+L('圖表單位','Chart unit')+'"><button type="button" data-m="bonus" aria-pressed="'+bo+'">'+L('看金額','Amount')+'</button><button type="button" data-m="months" aria-pressed="'+!bo+'">'+L('看幾個月','Months of salary')+'</button></div>';
  var SR=['E','T','M','D','P'].filter(function(x){return s.by_grade.some(function(g){return g.grade[0]===x})}),list=(rating?s.cells.filter(function(c){return c.rating===rating}):s.by_grade).filter(function(c){return !ser||c.grade[0]===ser}).sort(byGrade),what=bo?L('領多少','amount'):L('領幾個月','months');
  h+=card('📦 '+L('各職等'+what,'By grade: '+what),L('點職系快速切換。','Tap a series to switch.'),'<div class="chips" role="group" aria-label="'+L('職系篩選','Series')+'">'+[''].concat(SR).map(function(x){return '<button type="button" data-ser="'+x+'" aria-pressed="'+(x===ser)+'">'+(x?x+L(' 系',''):ALL)+'</button>'}).join('')+'</div><details class="more" id="moreR"'+(moreR?' open':'')+'><summary>'+L('依考績篩選：','Filter by rating: ')+(rating?L('考績 ','Rating ')+rating:ALL)+'</summary><div class="chips" role="group" aria-label="'+L('考績篩選','Rating')+'">'+[0,1,2,3,4,5].map(function(r){return '<button type="button" data-r="'+r+'" aria-pressed="'+(r===rating)+'" aria-label="'+(r?L('考績 ','Rating ')+r:L('全部考績','All ratings'))+'">'+(r||ALL)+'</button>'}).join('')+'</div></details>'+
-  (list.length?LEG()+boxChart(list,function(r){return r.grade+(rating?L('・考績 ',', rating ')+rating:'')},function(r){return r.grade}):'<p class="empty">'+L('這個條件下還沒有職等滿 3 人。','No grade has 3 people with this filter yet.')+'</p>')+
+  (list.length?LEG()+boxChart(list,function(r){return r.grade+(rating?L('・考績 ',', rating ')+rating:'')},function(r){return r.grade},function(r){var m=mine();return m&&r.grade===m.grade&&(!rating||rating===m.rating)}):'<p class="empty">'+L('這個條件下還沒有職等滿 3 人。','No grade has 3 people with this filter yet.')+'</p>')+
   (!rating&&s.waiting_grades?'<p class="d" style="margin:10px 0 0">'+L('另有 '+s.waiting_grades+' 個職等未滿 3 人，暫不顯示。',s.waiting_grades+' more grade(s) have fewer than 3 people and are hidden.')+'</p>':''));
- h+=card('🏅 '+L('不同考績'+what,'By rating: '+what),bo?L('所有職等合計。金額會受職等高低影響，比較考績建議看「幾個月」。','All grades combined. Amounts depend on grade, so “Months of salary” compares ratings better.'):L('所有職等合計。','All grades combined.'),s.by_rating.length?boxChart(s.by_rating.slice().sort(function(a,b){return a.rating-b.rating}),function(r){return L('考績 ','Rating ')+r.rating},function(r){return L('考績','R')+r.rating}):'<p class="empty">'+L('還沒有考績滿 3 人。','No rating has 3 people yet.')+'</p>');
+ h+=card('🏅 '+L('不同考績'+what,'By rating: '+what),bo?L('所有職等合計。金額會受職等高低影響，比較考績建議看「幾個月」。','All grades combined. Amounts depend on grade, so “Months of salary” compares ratings better.'):L('所有職等合計。','All grades combined.'),s.by_rating.length?boxChart(s.by_rating.slice().sort(function(a,b){return a.rating-b.rating}),function(r){return L('考績 ','Rating ')+r.rating},function(r){return L('考績','R')+r.rating},function(r){var m=mine();return m&&r.rating===m.rating}):'<p class="empty">'+L('還沒有考績滿 3 人。','No rating has 3 people yet.')+'</p>');
  h+=card('🗂️ '+L('職等 × 考績對照','Grade × rating'),L('中位數，單位：'+(bo?'萬元':'個月')+'。顏色越深越高，「–」是未滿 3 人。','Medians in '+(bo?'thousand NT$':'months')+'. Darker = higher. “–” means fewer than 3 people.'),s.cells.length?heat(s.cells):'<p class="empty">'+L('同職等且同考績滿 3 人後就會顯示。','Shown once a grade and rating pair has 3 people.')+'</p>');
  h+=card('📊 '+L('大家領幾個月','How many months people get'),L('每一段有多少人。','People in each range.'),s.hist&&s.hist.length?hist(s.hist):'<p class="empty">'+L('滿 10 人後顯示，還差 '+Math.max(0,10-s.total)+' 人。','Shown at 10 people, '+Math.max(0,10-s.total)+' to go.')+'</p>');
  h+=table(s)+rawCard();
@@ -204,7 +209,8 @@ $('body').addEventListener('click',function(e){
  else if(b.dataset.r!=null){rating=+b.dataset.r;render();$('body').querySelector('[data-r="'+rating+'"]').focus({preventScroll:true})}
  else if(b.dataset.tip){show(b)}
  else if(b.dataset.a==='edit')openForm();
- else if(b.dataset.a==='share')PRCard.open({en:en,c1:'#047857',c2:'#0f766e',title:L('我的季獎金 PR 值','My quarterly bonus PR'),items:share,url:'micronmonkey.github.io/QuarterlyBonus.html',file:'my-bonus-pr'});
+ else if(b.dataset.a==='share')PRCard.open({en:en,c1:'#047857',c2:'#0f766e',title:(DEMO?L('（示範）','(Demo) '):'')+L('我的季獎金 PR 值','My quarterly bonus PR'),items:share,url:'micronmonkey.github.io/QuarterlyBonus.html',file:'my-bonus-pr'});
+ else if(DEMO&&/^(forget|withdraw)$/.test(b.dataset.a))toast(L('這是示範資料','This is demo data'));
  else if(b.dataset.a==='forget'){if(confirm(L('清除後，這支手機不再顯示你的數字，也無法再修改或撤回。統計裡的資料會保留。確定清除？','This device will forget your numbers and you can no longer edit or withdraw them. The entry stays in the stats. Clear it?'))){del(K());render();toast(L('已清除這支手機的紀錄','Cleared from this device'))}}
  else if(b.dataset.a==='withdraw'){if(!confirm(L('確定撤回這筆資料？撤回後會從統計中刪除。','Withdraw this entry? It will be deleted from the stats.')))return;b.disabled=true;rpc('withdraw_quarterly_bonus',{p_period:period.id,p_token:mine().token}).then(function(){del(K());toast(L('已撤回','Withdrawn'));return load()}).catch(function(){b.disabled=false;toast(L('撤回失敗，請稍後再試','Failed. Try again later.'))})}
 });
