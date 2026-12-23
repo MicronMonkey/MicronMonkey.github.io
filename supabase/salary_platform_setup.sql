@@ -35,6 +35,20 @@ create or replace function public.salary_cycle(p timestamptz) returns integer la
     else extract(year from (p at time zone 'Asia/Taipei') + interval '3 months')::integer end;
 $$;
 
+-- 明顯漏打小數點的月薪（例如 E1 填 85 萬）改成十分之一，原始數字留在 salary_raw。
+-- 條件：超過同職等中位數 4 倍，而且除以 10 之後落在中位數的 0.5～1.6 倍；職等不滿 5 筆不處理。
+alter table public.salary_reports add column if not exists salary_raw numeric;
+create or replace function public.fix_salary_decimals() returns integer language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  with m as (select grade, percentile_cont(0.5) within group (order by salary)::numeric med from public.salary_reports group by grade having count(*) >= 5)
+  update public.salary_reports r set salary_raw = r.salary, salary = round(r.salary / 10, 2)
+  from m where m.grade = r.grade and r.source = 'sheet' and r.salary_raw is null and r.salary > m.med * 4 and r.salary / 10 between m.med * 0.5 and m.med * 1.6;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.fix_salary_decimals() from public, anon, authenticated;
+
 -- 從舊的 Google 試算表重新匯入（只給後台執行）：先清掉上次匯入的，再整批寫入；網站直接填的不受影響。
 create or replace function public.import_salary_sheets() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare m1 jsonb; b jsonb; y integer; u text; out jsonb := '{}'::jsonb; n integer;
@@ -44,7 +58,7 @@ begin
   if jsonb_typeof(m1) <> 'array' or jsonb_array_length(m1) < 100 then raise exception 'salary sheet unreadable'; end if;
   delete from public.salary_reports where source = 'sheet';
   insert into public.salary_reports (source, cycle, grade, experience, salary, team, department, reported_at)
-  select 'sheet', public.salary_cycle(ts), grade, exp, sal,
+  select 'sheet', public.salary_cycle(ts), grade, exp2, sal,
     case when team ilike 'site%' then 'Site team' when team ilike 'global%' then 'Global team' end,
     nullif(nullif(left(btrim(dept), 40), ''), '未填寫'), ts
   from (
@@ -54,9 +68,10 @@ begin
       substring(max(v) filter (where k like '月薪%') from '^\s*(\d*\.?\d+)')::numeric sal,
       max(v) filter (where k like 'Global%') team, max(v) filter (where k like '部門%') dept
     from jsonb_array_elements(m1) with ordinality r(j, i), lateral jsonb_each_text(r.j) e(k, v) group by i
-  ) s where grade ~ '^[A-Z][A-Z0-9]{0,5}$' and exp between 0 and 60 and sal > 0;
+  ) s0, lateral (select case when s0.exp > 60 and s0.sal > 30 then s0.exp / 10 else s0.exp end) fx(exp2)
+  where grade ~ '^[A-Z][A-Z0-9]{0,5}$' and exp2 between 0 and 60 and sal > 0;
   get diagnostics n = row_count;
-  out := out || jsonb_build_object('salary_sheet', jsonb_array_length(m1), 'salary_in', n);
+  out := out || jsonb_build_object('salary_sheet', jsonb_array_length(m1), 'salary_in', n, 'salary_fixed', public.fix_salary_decimals());
   foreach y in array array[2025, 2026] loop
     u := case y when 2025 then 'AKfycbwWd9ozWC4ATM6Oeo_vzhtxjjIFjWivXR6yi-2IwZ8j3G8gvwSqypNtwinHc3q7oWwX' else 'AKfycbzkbhv1JJQTK5Ks0XB6EiUxFAlo4hjapkoBptVwDBwEopnz46oyU5eO28aY4tAhinBp' end;
     select content::jsonb into b from extensions.http_get('https://script.google.com/macros/s/' || u || '/exec');

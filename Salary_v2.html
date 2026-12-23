@@ -10,9 +10,13 @@
 <meta property="og:title" content="薪情平台｜光光猴守護平台">
 <meta property="og:description" content="輸入職等、年資、月薪，看自己排在哪裡。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://micronmonkey.github.io/assets/og-salary.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/v2-app-icon-192.png">
 <link rel="apple-touch-icon" href="assets/v2-app-icon-180.png">
-<link rel="stylesheet" href="salary-ui.css?v=2">
+<link rel="stylesheet" href="salary-ui.css?v=3">
 </head>
 <body data-t="sal">
 <div class="wrap">
@@ -24,6 +28,7 @@
 <button id="up" type="button" data-a="up" aria-label="回到頂端" hidden>↑</button>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate></form></dialog>
+<script src="salary-share.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -99,7 +104,11 @@ function chips(attr,list,v,cls){return '<div class="chips'+(cls?' '+cls:'')+'" r
 function row(t,b){return '<div class="fr"><span>'+t+'</span>'+b+'</div>'}
 function SERS(a){return [['',L('全部','All')]].concat(['E','T','M','D','P'].filter(function(x){return a.some(function(r){return r.g[0]===x})}).map(function(x){return[x,x+L(' 系','')]}))}
 function grades(a){var o={};a.forEach(function(r){o[r.g]=1});return Object.keys(o).sort(cg)}
-function prb(t,G,v,n){var p=G.length>=5?Math.min(99,Math.max(1,below(G,v))):0;return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i></i><small>'+L('高於 '+below(G,v)+'% 的人','Above '+below(G,v)+'% of people')+(n?L('，',', ')+n:'')+'</small>':'<b class="s">'+L('資料太少','Too few')+'</b><small>'+n+'</small>')+'</div>'}
+function prv(G,v){return G.length>=5?Math.min(99,Math.max(1,below(G,v))):0}
+function win(G,v){return L('贏過 '+below(G,v)+'% 的人','Above '+below(G,v)+'% of people')}
+/* 分享卡：只帶 PR 值 */
+function shareBtn(title,it){st.share={title:title,items:it.filter(function(i){return i.p})};return st.share.items.length?'<button class="btn shr" type="button" data-a="share">📤 '+L('產生 PR 分享卡（不含金額）','Make a PR share card (no amounts)')+'</button>':''}
+function prb(t,G,v,n){var p=prv(G,v);return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i></i><small>'+L('高於 '+below(G,v)+'% 的人','Above '+below(G,v)+'% of people')+(n?L('，',', ')+n:'')+'</small>':'<b class="s">'+L('資料太少','Too few')+'</b><small>'+n+'</small>')+'</div>'}
 function meCard(){
  var m=st.me||{},r='';
  if(st.me){
@@ -107,17 +116,21 @@ function meCard(){
   var ng=nextG(m.g),nb=ng&&box(base.filter(function(x){return x.g===ng}).map(function(x){return x.s})),W=L(' 萬',' ×10k');
   r=(G.length>=5&&below(G,m.s)>=90?'<p class="ceil">🚨 '+L('你已接近這個職等的薪資高位區間','You are near the top of this grade’s range')+'</p>':'')+'<div class="res">'+prb('🏅 '+L('同職等 '+esc(m.g)+'','Among '+esc(m.g)),G,m.s,L('共 '+G.length+' 人','of '+G.length+' people'))+prb('⏱️ '+L('年資 ±2 年','Within ±2 years'),Y,m.s,L('共 '+Y.length+' 人','of '+Y.length+' people'))+
   (b&&b.n>=3?'<div><span>⚖️ '+L('和 '+esc(m.g)+' 中位數相比','vs '+esc(m.g)+' median')+'</span><b class="s">'+(m.s-b.med>=0?'+':'−')+f1(Math.abs(m.s-b.med))+W+'</b><small>'+L('中位數 ','Median ')+f1(b.med)+W+'</small></div>':'')+
-  (nb&&nb.n>=3?'<div><span>⚡ '+L('升到 '+ng+' 的中位數','Median at '+ng)+'</span><b class="s">'+f1(nb.med)+W+'</b><small>'+(nb.med>m.s?L('比現在多 '+f1(nb.med-m.s)+' 萬（+'+Math.round((nb.med/m.s-1)*100)+'%）','+'+Math.round((nb.med/m.s-1)*100)+'% from now'):L('你已經高於這個數字','You are already above it'))+'</small></div>':'')+'</div>';
+  (nb&&nb.n>=3?'<div><span>⚡ '+L('升到 '+ng+' 的中位數','Median at '+ng)+'</span><b class="s">'+f1(nb.med)+W+'</b><small>'+(nb.med>m.s?L('比現在多 '+f1(nb.med-m.s)+' 萬（+'+Math.round((nb.med/m.s-1)*100)+'%）','+'+Math.round((nb.med/m.s-1)*100)+'% from now'):L('你已經高於這個數字','You are already above it'))+'</small></div>':'')+'</div>'+shareBtn(L('我的月薪 PR 值','My salary PR'),[{k:L('同職等比較','Within my grade'),kg:L('同職等 '+m.g+' 比較','Among '+m.g),p:prv(G,m.s),s:G.length?win(G,m.s):''},{k:L('年資相近 ±2 年','Similar experience ±2 yrs'),kg:L('年資相近 ±2 年','Similar experience ±2 yrs'),p:prv(Y,m.s),s:Y.length?win(Y,m.s):''}]);
  }
  var cy=[];S.forEach(function(x){if(cy.indexOf(x.c)<0)cy.push(x.c)});cy.sort().reverse();
  return '<section class="card dark" id="me"><h2>📍 '+L('我的定位：在猴群排第幾？','My position: where do I rank?')+'</h2><p class="d">'+L('PR 值越高，代表你贏過越多人。只在這支手機上比較，不會送出。','PR is your percentile. Compared on this device only.')+'</p><form id="meF" novalidate><div class="me"><label>'+L('職等','Grade')+'<input type="text" id="mg" autocapitalize="characters" autocomplete="off" maxlength="4" placeholder="E2" value="'+esc(m.g||'')+'"></label><label>'+L('年資（年）','Years')+'<input type="text" inputmode="decimal" id="me_" autocomplete="off" placeholder="5" value="'+(m.e==null?'':m.e)+'"></label><label>'+L('月薪（萬）','Salary ×10k')+'<input type="text" inputmode="decimal" id="ms" autocomplete="off" placeholder="8.5" value="'+(m.s==null?'':m.s)+'"></label></div><label style="display:block;font-size:13px;margin-top:8px">'+L('和哪一年的資料比','Compare with')+'<select id="mscope">'+opt([['',L('全部資料','All data')]].concat(cy.map(function(c){return[c,'FY'+c+L('（'+(c-1)+'/10 起）',' (from Oct '+(c-1)+')')]})),st.scope)+'</select></label><div class="acts"><button class="btn pri" type="submit">'+L('看我的 PR 值','Check my PR')+'</button><button class="btn" type="button" data-a="clearme">'+L('清除','Clear')+'</button></div><p class="err" id="meE" role="alert"></p></form>'+r+'</section>';
 }
+/* 篩選卡預設收合，標題列顯示目前條件和筆數 */
+function fold(now,n,b){return '<details class="card fold" id="fil"'+(st.fil?' open':'')+'><summary><h2>🔎 '+L('篩選圖表','Filter charts')+'</h2><span>'+(now.length?esc(now.join('・')):L('全部資料','All data'))+'<br><b id="cnt">'+int(n)+'</b>'+L(' 筆',' records')+'</span></summary>'+b+(now.length?'<div class="fsum"><span></span><button type="button" data-a="reset">'+L('清除篩選','Reset')+'</button></div>':'')+'</details>'}
+document.addEventListener('toggle',function(e){if(e.target.id==='fil'&&e.target.isConnected)st.fil=e.target.open;if(e.target.id==='moreF'&&e.target.isConnected)st.moreF=e.target.open},true);
 function filters(P){
  var gs=grades(S.filter(function(r){return !st.ser||r.g[0]===st.ser})),M=MON.map(function(m){return[m,m.replace('-','/')]}),on=st.m0||st.m1||st.e0>0||st.e1<40;
  var q=[['',L('全部','All')],['2025-11|2026-09','FY2026'],['2026-10|2027-09','FY2027']],cur=(st.m0||'')+'|'+(st.m1||'');
- return '<section class="card" id="fil"><h2>🔎 '+L('篩選圖表','Filter charts')+'</h2><p class="d"></p>'+row(L('職系','Series'),chips('ser',SERS(S),st.ser))+row(L('職等','Grade'),chips('g',[['',L('全部','All')]].concat(gs.map(function(g){return[g,g,gc(g)]})),st.g))+row(L('團隊','Team'),chips('team',[['',L('全部','All')],['G','Global'],['S','Site']],st.team))+row(L('年度','Year'),chips('per',q,cur==='|'?'':cur))+
- '<details class="more" id="moreF"'+(st.moreF||on?' open':'')+'><summary>'+L('更多：填寫月份、年資','More: month, experience')+'</summary><div class="two"><label>'+L('從','From')+'<select id="m0">'+opt([['',L('最早','Earliest')]].concat(M),st.m0)+'</select></label><label>'+L('到','To')+'<select id="m1">'+opt([['',L('最新','Latest')]].concat(M),st.m1)+'</select></label></div><div class="rg"><span>'+L('年資最少','Min years')+' <b id="e0v">'+st.e0+'</b></span><input type="range" id="e0" min="0" max="40" value="'+st.e0+'" aria-label="'+L('年資最少','Min years')+'"><span>'+L('年資最多','Max years')+' <b id="e1v">'+(st.e1>=40?'40+':st.e1)+'</b></span><input type="range" id="e1" min="0" max="40" value="'+st.e1+'" aria-label="'+L('年資最多','Max years')+'"></div></details>'+
- '<div class="fsum"><span>'+L('符合 ','')+'<b id="cnt">'+int(P.length)+'</b>'+L(' 筆',' records match')+'</span>'+(st.ser||st.g||st.team||on?'<button type="button" data-a="reset">'+L('清除篩選','Reset')+'</button>':'')+'</div></section>';
+ var now=[],per=q.filter(function(x){return x[0]===cur})[0],mz=function(v,z){return v?v.replace('-','/'):z};
+ if(st.g||st.ser)now.push(st.g||st.ser+L(' 系',''));if(st.team)now.push(st.team==='G'?'Global':'Site');if(cur!=='|')now.push(per?per[1]:mz(st.m0,L('最早','Earliest'))+'–'+mz(st.m1,L('最新','Latest')));if(st.e0>0||st.e1<40)now.push(L('年資 ','Years ')+st.e0+'–'+(st.e1>=40?'40+':st.e1));
+ return fold(now,P.length,row(L('職系','Series'),chips('ser',SERS(S),st.ser))+row(L('職等','Grade'),chips('g',[['',L('全部','All')]].concat(gs.map(function(g){return[g,g,gc(g)]})),st.g))+row(L('團隊','Team'),chips('team',[['',L('全部','All')],['G','Global'],['S','Site']],st.team))+row(L('年度','Year'),chips('per',q,cur==='|'?'':cur))+
+ '<details class="more" id="moreF"'+(st.moreF||on?' open':'')+'><summary>'+L('更多：填寫月份、年資','More: month, experience')+'</summary><div class="two"><label>'+L('從','From')+'<select id="m0">'+opt([['',L('最早','Earliest')]].concat(M),st.m0)+'</select></label><label>'+L('到','To')+'<select id="m1">'+opt([['',L('最新','Latest')]].concat(M),st.m1)+'</select></label></div><div class="rg"><span>'+L('年資最少','Min years')+' <b id="e0v">'+st.e0+'</b></span><input type="range" id="e0" min="0" max="40" value="'+st.e0+'" aria-label="'+L('年資最少','Min years')+'"><span>'+L('年資最多','Max years')+' <b id="e1v">'+(st.e1>=40?'40+':st.e1)+'</b></span><input type="range" id="e1" min="0" max="40" value="'+st.e1+'" aria-label="'+L('年資最多','Max years')+'"></div></details>');
 }
 function countChart(by,ks){
  var mx=Math.max.apply(null,ks.map(function(k){return by[k].length}).concat(1));
@@ -175,7 +188,7 @@ function pos(a,v){return a.map(function(r){return r[v]}).filter(function(x){retu
 function bmeCard(){
  var y=yr(),m=st.bme[y]||{},r='';
  if(st.bme[y]){var peer=A.filter(function(x){return x.y===y&&x.g===m.g&&x.k===m.k&&x.p===m.p}),R=pos(peer,'r'),U=pos(peer,'u');
-  r='<div class="res">'+prb('📈 '+L('調薪幅度','Raise'),R,m.r,R.length?L('中位數 ','Median ')+f1(box(R).med)+'%':'')+prb('💵 '+'RSU',U,m.u,U.length?L('中位數 $','Median $')+int(box(U).med):'')+'</div><p class="d" style="margin:12px 0 0">'+L('比較對象：'+esc(m.g)+'、考績 '+m.k+'、'+(m.p?'有升遷':'未升遷')+'，共 '+peer.length+' 人。','Compared with '+peer.length+' people: '+esc(m.g)+', rating '+m.k+', '+(m.p?'promoted':'not promoted')+'.')+'</p>'}
+  r='<div class="res">'+prb('📈 '+L('調薪幅度','Raise'),R,m.r,R.length?L('中位數 ','Median ')+f1(box(R).med)+'%':'')+prb('💵 '+'RSU',U,m.u,U.length?L('中位數 $','Median $')+int(box(U).med):'')+'</div><p class="d" style="margin:12px 0 0">'+L('比較對象：'+esc(m.g)+'、考績 '+m.k+'、'+(m.p?'有升遷':'未升遷')+'，共 '+peer.length+' 人。','Compared with '+peer.length+' people: '+esc(m.g)+', rating '+m.k+', '+(m.p?'promoted':'not promoted')+'.')+'</p>'+shareBtn(L('我的 '+y+' 開獎 PR 值','My '+y+' package PR'),[{k:L('調薪幅度','Raise'),kg:L('調薪幅度・'+m.g,'Raise, '+m.g),p:prv(R,m.r),s:R.length?win(R,m.r):''},{k:'RSU',kg:L('RSU・'+m.g,'RSU, '+m.g),p:prv(U,m.u),s:U.length?win(U,m.u):''}])}
  return '<section class="card dark" id="bme"><h2>📍 '+L(y+' 開獎定位器',y+' package locator')+'</h2><p class="d">'+L('和同職等、同考績、同升遷狀態的人比。不會送出。','Compares with the same grade, rating and promotion status. Nothing is submitted.')+'</p><form id="bmeF" novalidate><div class="me b"><label>'+L('職等','Grade')+'<input type="text" id="bg" autocapitalize="characters" autocomplete="off" maxlength="4" placeholder="E2" value="'+esc(m.g||'')+'"></label><label>'+L('升遷','Promotion')+'<select id="bp">'+opt([[0,L('未升遷','Not promoted')],[1,L('有升遷','Promoted')]],m.p||0)+'</select></label><label>'+L('考績','Rating')+'<select id="bk">'+opt([1,2,3,4,5].map(function(x){return[x,x]}),m.k||3)+'</select></label><label>'+L('調薪 %','Raise %')+'<input type="text" inputmode="decimal" id="br" autocomplete="off" placeholder="14" value="'+(m.r==null?'':m.r)+'"></label><label>'+L('RSU（美金）','RSU (USD)')+'<input type="text" inputmode="numeric" id="bu" autocomplete="off" placeholder="10000" value="'+(m.u==null?'':m.u)+'"></label></div><div class="acts"><button class="btn pri" type="submit">'+L('看我的 PR 值','Check my PR')+'</button><button class="btn" type="button" data-a="clearb">'+L('清除','Clear')+'</button></div><p class="err" id="bmeE" role="alert"></p></form>'+r+'</section>';
 }
 function braw(){var q=grdq(st.bq),y=yr();return srt(A.filter(function(r){return r.y===y&&(!st.bls||r.g[0]===st.bls)&&(!st.blg||r.g===st.blg)&&(st.blp===''||r.p===+st.blp)&&(!st.blk||r.k===+st.blk)&&(!q||(r.g+' '+r.k+' '+r.r+' '+r.u).indexOf(q)>=0)}),st.bsort,st.bdesc)}
@@ -188,9 +201,8 @@ function bonView(){
  var o=YEARS.filter(function(z){return z!==y})[0],a=Math.min(y,o),z=Math.max(y,o),cmp='';
  if(o){var ga=group(bpool(a),'g'),gz=group(bpool(z),'g'),gs=Object.keys(ga).filter(function(g){return gz[g]&&ga[g].length>4&&gz[g].length>4}).sort(cg);
   cmp=gs.length?'<div class="scroll"><table class="raw"><thead><tr><th>'+L('職等','Grade')+'</th><th>'+L('調薪 ','Raise ')+a+'</th><th>'+z+'</th><th>RSU '+a+'</th><th>'+z+'</th></tr></thead><tbody>'+gs.map(function(g){var f=function(x,v){var p=pos(x,v);return p.length?box(p).med:NaN},t=function(v,u){return isNaN(v)?'–':u?'$'+int(v):f1(v)+'%'};return '<tr><td>'+badge(g)+'</td><td>'+t(f(ga[g],'r'))+'</td><td class="v1">'+t(f(gz[g],'r'))+'</td><td>'+t(f(ga[g],'u'),1)+'</td><td class="v2">'+t(f(gz[g],'u'),1)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="empty">–</p>'}
- var on=st.bs||st.promo!==''||st.rate;
  return hero('🎁 '+L(y+' 開獎調查人數',y+' respondents'),all.length,String(y))+bmeCard()+
- '<section class="card" id="fil"><h2>🔎 '+L('篩選圖表','Filter charts')+'</h2><p class="d"></p>'+row(L('職系','Series'),chips('bs',SERS(all),st.bs))+row(L('升遷','Promo'),chips('promo',[['',L('全部','All')],['1','✅ '+L('有升遷','Yes')],['0','❌ '+L('未升遷','No')]],st.promo))+row(L('考績','Rating'),chips('rate',[['',L('全部','All')]].concat([1,2,3,4,5].map(function(x){return[x,x]})),st.rate))+'<div class="fsum"><span>'+L('符合 ','')+'<b>'+int(P.length)+'</b>'+L(' 筆',' records match')+'</span>'+(on?'<button type="button" data-a="reset">'+L('清除篩選','Reset')+'</button>':'')+'</div></section>'+
+ fold([st.bs?st.bs+L(' 系',''):'',st.promo===''?'':st.promo==='1'?L('有升遷','Promoted'):L('未升遷','Not promoted'),st.rate?L('考績 ','Rating ')+st.rate:''].filter(Boolean),P.length,row(L('職系','Series'),chips('bs',SERS(all),st.bs))+row(L('升遷','Promo'),chips('promo',[['',L('全部','All')],['1','✅ '+L('有升遷','Yes')],['0','❌ '+L('未升遷','No')]],st.promo))+row(L('考績','Rating'),chips('rate',[['',L('全部','All')]].concat([1,2,3,4,5].map(function(x){return[x,x]})),st.rate)))+
  sec('b1','💵 '+L('各職等 RSU（美金）','RSU by grade (USD)'),L('只計算有拿到 RSU 的人。','People with RSU only.'),chips('bs',SERS(all),st.bs,'qk')+how()+gb(P,'u',false,true))+
  sec('b2','📈 '+L('各職等調薪幅度','Raise by grade'),L('只計算有調薪的人。','People with a raise only.'),chips('bs',SERS(all),st.bs,'qk')+'<h3 class="h3">'+L('全部','All')+'</h3>'+gb(P,'r',false,true)+(st.promo===''?'<div class="g3c"><div><h3 class="h3">✅ '+L('有升遷','Promoted')+'</h3>'+gb(P.filter(function(r){return r.p}),'r',true)+'</div><div><h3 class="h3">❌ '+L('未升遷','Not promoted')+'</h3>'+gb(P.filter(function(r){return !r.p}),'r',true)+'</div></div>':''))+
  (st.rate?'':sec('b4','🏅 '+L('不同考績差多少','By rating'),L('符合上面篩選的職等合計。','All grades matching the filter.'),'<h3 class="h3">'+L('調薪','Raise')+'</h3>'+rb('r')+'<h3 class="h3">RSU</h3>'+rb('u')))+
@@ -205,7 +217,7 @@ function head2(){
 function frame(){
  document.documentElement.lang=en?'en':'zh-Hant';document.title=L('薪情平台｜光光猴守護平台','Salary Platform | MicronMonkey Guardian');document.body.dataset.t=st.tab;head2();
  $('tabs').innerHTML=[['sal','<i>📊</i>'+L('日常薪情','Salary')]].concat(YEARS.slice().reverse().map(function(y){return['b'+y,'<i>🎁</i>'+y+L(' 開獎','')]})).map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(st.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'<a href="'+QURL+'"><i>💰</i>'+L('季分紅','Quarterly')+'</a>';
- $('notes').innerHTML='<h2>'+L('資料怎麼處理','About the data')+'</h2><ul><li>'+L('不用登入，不收姓名和工號。填寫時間只公布到月份。','No login, name or employee ID. Entry time is shown by month only.')+'</li><li>'+L('數字由大家自行填寫，未經查證，僅供參考。','Self-reported and unverified. For reference only.')+'</li><li>'+L('同一支手機每年度算一筆，可以修改或撤回。','One entry per device per year. You can edit or withdraw it.')+'</li><li>'+L('離群值用 1.5×IQR 判斷，圖表另外標示，不影響中位數。','Outliers use the 1.5×IQR rule and are marked separately.')+'</li></ul>';
+ $('notes').innerHTML='<h2>'+L('資料怎麼處理','About the data')+'</h2><ul><li>'+L('不用登入，不收姓名和工號。填寫時間只公布到月份。','No login, name or employee ID. Entry time is shown by month only.')+'</li><li>'+L('數字由大家自行填寫，未經查證，僅供參考。','Self-reported and unverified. For reference only.')+'</li><li>'+L('同一支手機每年度算一筆，可以修改或撤回。','One entry per device per year. You can edit or withdraw it.')+'</li><li>'+L('明顯漏打小數點的月薪已修正，例如 85 萬改成 8.5 萬。','Salaries with an obvious missing decimal point are corrected, e.g. 85 → 8.5.')+'</li><li>'+L('離群值用 1.5×IQR 判斷，圖表另外標示，不影響中位數。','Outliers use the 1.5×IQR rule and are marked separately.')+'</li></ul>';
 }
 function render(){frame();if(!S)return;$('main').innerHTML=st.tab==='sal'?salView():bonView();center()}
 /* 圖表太寬時，先捲到自己的職等（沒填就到 E 系）；篩選列捲到選中的項目 */
@@ -217,7 +229,7 @@ function keep(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  if(d.t){var c=b.closest('.card'),t=JSON.parse(d.t),tip=b.closest('.bx').nextElementSibling.nextElementSibling;c.querySelectorAll('.col.on').forEach(function(x){x.classList.remove('on')});c.querySelectorAll('.tip').forEach(function(x){x.innerHTML=''});b.classList.add('on');tip.innerHTML='<strong>'+esc(t[0])+'</strong>'+t[1].map(function(r){return '<span><i>'+esc(r[0])+'</i><b>'+esc(r[1])+'</b></span>'}).join('')}
- else if(d.tab){st.tab=d.tab;st.bshow=30;render();var y=$('tabs').offsetTop;if(scrollY>y)scrollTo(0,y)}
+ else if(d.tab){st.tab=d.tab;st.fil=false;st.bshow=30;render();var y=$('tabs').offsetTop;if(scrollY>y)scrollTo(0,y)}
  else if(d.give)openForm(d.give);
  else if(d.f){if(d.f==='per'){var p=d.v.split('|');st.m0=p[0]||'';st.m1=p[1]||''}else st[d.f]=d.v;if(d.f==='ser'){st.g='';st.sser=d.v;st.off={}}if(d.f==='sser'){st.off={};$('scW').innerHTML=scatter(pool());return}keep(render)}
  else if(d.off){st.off[d.off]=!st.off[d.off];var x=b.parentNode.scrollLeft;$('scW').innerHTML=scatter(pool());document.querySelector('#scW .lg').scrollLeft=x}
@@ -236,6 +248,7 @@ document.addEventListener('click',function(e){
  else if(d.a==='withdraw')withdraw(b);
  else if(d.a==='close')$('dlg').close();
  else if(d.a==='retry')load();
+ else if(d.a==='share'){var cs=getComputedStyle(document.body);PRCard.open({en:en,c1:cs.getPropertyValue('--ac').trim(),c2:cs.getPropertyValue('--ac2').trim(),title:st.share.title,items:st.share.items,url:'micronmonkey.github.io/Salary.html',file:'my-pr'})}
 });
 document.addEventListener('change',function(e){var i=e.target.id;
  if(/^(ls|lg|lt|bls|blg|blp|blk)$/.test(i)){st[i]=e.target.value;if(i==='ls'||i==='bls'){var g=i==='ls'?'lg':'blg';if(st[g]&&st[i]&&st[g][0]!==st[i]){st[g]='';$(g).value=''}}st.show=st.bshow=30;if(st.tab==='sal')$('rawT').innerHTML=rawTable();else $('brawT').innerHTML=brawTable()}

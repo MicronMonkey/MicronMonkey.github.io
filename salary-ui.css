@@ -118,3 +118,13 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 #up{background:var(--ac)}main>.empty,#body>.empty{color:var(--sub)!important}
 :root{--ac2:#4338ca}body[data-t=b2025]{--ac2:#be185d}body[data-t=b2026]{--ac2:#7e22ce}body[data-t=qb]{--ac2:#0f766e}
 .card h2+.chips{margin-top:10px}
+/* 篩選收合 */
+.fold{padding:0 14px}.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:52px}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{flex:none;font-size:17px}.fold>summary span{flex:1;min-width:0;font-size:13px;color:var(--sub);text-align:right;line-height:1.35}.fold>summary span b{color:var(--ac);font-size:15px}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ac);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-5px 4px 0 4px}.fold[open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+.fold[open]{padding-bottom:12px}
+/* PR 分享卡 */
+.shr{width:100%;margin-top:14px}.prs{padding:16px 18px 18px}.prs img{display:block;width:100%;border-radius:14px;border:1px solid var(--line2);margin:8px 0 10px}.prs .d{margin:4px 0 10px}.prs .d:last-child{margin:8px 0 0}
+.ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;font-weight:600}.ck input{width:20px;height:20px;accent-color:var(--ac)}
+.prb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}dialog .prb .btn.pri{font-size:16px;min-height:48px}.prb .btn{min-height:48px}
+.more>summary{list-style:none;min-height:40px}.more>summary::-webkit-details-marker{display:none}.more>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 8px}.more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
