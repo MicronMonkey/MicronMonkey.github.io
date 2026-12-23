@@ -103,3 +103,18 @@ dialog form{padding:18px}.dh{display:flex;align-items:center;justify-content:spa
 .full summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--ac)}.full table:not(.heat){border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.full th,.full td{padding:8px 10px 8px 0;text-align:right}.full td{border-bottom:1px solid var(--line)}.full th:first-child,.full td:first-child{text-align:left}.heat.full td,.heat.full th{padding:2px;border:0;text-align:center}
 .money{position:relative}.money input[type=text]{padding-right:40px}.money span{position:absolute;right:14px;top:9px;color:var(--sub)}.calc{margin:12px 0 0;font-size:16px;color:var(--ac);font-weight:800;min-height:24px}
 label.sel{display:flex;align-items:center}.sel>select{width:auto}label.sel span{margin-left:auto}
+/* ===== 淺色底 ===== */
+:root{--page:#eaf0f7}
+.hd{color:var(--ink)}h1{color:var(--ink)}.brand p,.stat{color:var(--sub)}.stat b{color:var(--ink)}.brand .mk{box-shadow:0 0 0 1px var(--line2)}
+.lang{border-color:var(--line2);background:#fff;color:var(--ink)}.hd a.home{background:#fde68a}
+.tabs{box-shadow:0 3px 10px #0f172a26}
+.card{border:1px solid #d5deea}
+.dark,body[data-t^=b2] .dark{background:linear-gradient(170deg,var(--tint),#fff 75%);color:var(--ink);border:2px solid var(--ac)}.dark h2{color:var(--ac)}.dark .d,.dark label{color:#334155}.dark .err{color:var(--bad)}
+.dark .btn{background:#fff;border-color:var(--line2);color:var(--ink)}.dark .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.res{border-color:var(--line2)}.res div>span,.res small{color:#334155}.res b{color:var(--ac)}.res div:nth-child(2) b{color:#047857}.pr{background:#cbd5e1}.pr i{background:var(--ac)}.res div:nth-child(2) .pr i{background:#059669}
+body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:nth-child(2) .pr i{background:#1d4ed8}
+.tip{background:#fffbeb;color:var(--ink);border:1px solid #fcd34d}.tip span i{color:var(--sub)}.tip b{color:#b45309}
+.notes{color:var(--sub)}.notes h2{color:var(--ink)}
+#up{background:var(--ac)}main>.empty,#body>.empty{color:var(--sub)!important}
+:root{--ac2:#4338ca}body[data-t=b2025]{--ac2:#be185d}body[data-t=b2026]{--ac2:#7e22ce}body[data-t=qb]{--ac2:#0f766e}
+.card h2+.chips{margin-top:10px}
