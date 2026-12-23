@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/v2-app-icon-192.png">
 <link rel="apple-touch-icon" href="assets/v2-app-icon-180.png">
-<link rel="stylesheet" href="salary-ui.css?v=12">
+<link rel="stylesheet" href="salary-ui.css?v=13">
 </head>
 <body data-t="sal">
 <div class="wrap">
@@ -30,6 +30,7 @@
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate></form></dialog>
 <script src="salary-share.js?v=2"></script>
 <script src="pull-refresh.js?v=1"></script>
+<script src="share-link.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -215,7 +216,7 @@ function bonView(){
 
 /* ---------- 外框 ---------- */
 function head2(){
- $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><button class="lang" id="lang" type="button" data-a="lang">'+(en?'中文':'English')+'</button></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+'</h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div><div class="stat"><span>👁 '+L('總瀏覽','Views')+' <b>'+(pv?int(+pv.total||0):'–')+'</b></span><span>🔥 '+L('今日','Today')+' <b>'+(pv?int(+pv.today||0):'–')+'</b></span></div><div class="give"><button type="button" class="g1" data-give="salary">📝 <span>'+L('貢獻日常薪情','Share salary')+'</span></button><button type="button" class="g3" data-give="'+(yr()||YEARS[0])+'">🎁 <span>'+L('貢獻 IPP 開獎','Share IPP')+'</span></button><a class="g4" href="'+QURL+'#fill">💰 <span>'+L('貢獻季獎金','Share quarterly')+'</span></a></div>';
+ $('hd').innerHTML='<div class="r1"><a class="home" href="./">🏠 '+L('回光光猴首頁','Home')+'</a><span class="rt"><button class="lang" type="button" data-share-link="salary" aria-label="'+L('分享連結','Share link')+'">🔗 '+L('分享','Share')+'</button><button class="lang" id="lang" type="button" data-a="lang">'+(en?'中文':'English')+'</button></span></div><div class="brand"><span class="mk"><svg width="40" height="40" aria-hidden="true" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 25 L37 25 L47 75 L32 75 Z" fill="#0066cc"></path><path d="M44 25 L59 25 L69 75 L54 75 Z" fill="#0066cc"></path><path d="M59 25 C72 25, 82 38, 85 55 L89 75 L74 75 L71 60 C69 50, 64 42, 56 42 Z" fill="#0066cc"></path></svg></span><div><h1>'+L('光光猴守護平台','Monkey Guardian Portal')+'</h1><p>'+L('我們不生產錢，我們只是香蕉農','We do not make money; we are just banana farmers')+'</p></div></div><div class="stat"><span>👁 '+L('總瀏覽','Views')+' <b>'+(pv?int(+pv.total||0):'–')+'</b></span><span>🔥 '+L('今日','Today')+' <b>'+(pv?int(+pv.today||0):'–')+'</b></span></div><div class="give"><button type="button" class="g1" data-give="salary">📝 <span>'+L('貢獻日常薪情','Share salary')+'</span></button><button type="button" class="g3" data-give="'+(yr()||YEARS[0])+'">🎁 <span>'+L('貢獻 IPP 開獎','Share IPP')+'</span></button><a class="g4" href="'+QURL+'#fill">💰 <span>'+L('貢獻季獎金','Share quarterly')+'</span></a></div>';
 }
 function frame(){
  document.documentElement.lang=en?'en':'zh-Hant';document.title=L('薪情平台｜光光猴守護平台','Salary Platform | MicronMonkey Guardian');document.body.dataset.t=st.tab;head2();

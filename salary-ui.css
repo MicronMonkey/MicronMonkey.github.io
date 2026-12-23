@@ -159,3 +159,6 @@ html{overscroll-behavior-y:contain}
 #pull i{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%}
 #pull.go i{transform:rotate(180deg)}#pull i{transition:transform .15s}#pull.load i{animation:pullspin .7s linear infinite}
 @keyframes pullspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#pull,#pull i{transition:none!important;animation-duration:2s!important}}
+/* 最上方右側：分享＋語言 */
+.hd .rt{display:flex;gap:6px}.hd .rt .lang{white-space:nowrap;font-weight:700}
+@media(max-width:359px){.hd .rt .lang{padding:0 9px;font-size:13px}.hd a.home{padding:0 9px;font-size:13px;white-space:nowrap}}
