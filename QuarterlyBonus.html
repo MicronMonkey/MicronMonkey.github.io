@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>季分紅統計專區｜光光猴守護平台</title>
+<meta name="description" content="匿名填寫季獎金，看各職等領多少、等於幾個月月薪、不同考績差多少。">
+<meta property="og:title" content="季分紅統計專區｜光光猴守護平台">
+<meta property="og:description" content="匿名填寫季獎金，看各職等領多少、等於幾個月月薪、不同考績差多少。">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/v2-app-icon-192.png">
+<link rel="apple-touch-icon" href="assets/v2-app-icon-180.png">
+<script>
+/* ================= 設定區 =================
+   PERIODS：期別清單，第一筆是預設顯示。新增一季時：
+     1. 在這裡最前面加一筆 {id:'YYYY-MM', label:'…'}
+     2. 在 Supabase 的 submit_quarterly_bonus 函式裡，把新期別加進開放清單
+        （見 supabase/quarterly_bonus_setup.sql）
+   網址加 ?demo=1 可以看示範資料（不會寫入任何東西）。 */
+var QB={
+ url:'https://srqbvnrkthjwbkyjkbgc.supabase.co',
+ key:'sb_publishable_H8Hab-L05fz-rloMdPm9tg_rJstQ4fM', /* 公開金鑰，只能呼叫統計函式 */
+ PERIODS:[{id:'2027-01',label:'2027 年 1 月發放'}]
+};
+</script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--card:#17212b;--raise:#202c37;--line:#34404a;--line2:#536171;--ink:#e6edf5;--sub:#b0bdc9;--gold:#e6c184;--gold-ink:#151e27;--band:#7d6c4d;--bad:#ff9d94;--ok:#a9dcbf}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(104px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+header.top a{color:var(--sub);text-decoration:none;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+header.top a:hover{color:var(--ink)}
+h1{font-size:28px;line-height:1.3;margin:10px 0 6px;color:var(--gold)}
+.lead{margin:0;color:var(--sub);font-size:15px}
+.period{margin:0 0 2px;font-size:14px;color:var(--ink)}
+.demo{margin:12px 0;padding:10px 14px;border-radius:10px;background:#4a3514;color:#ffe3b0;font-size:14px;font-weight:700;position:sticky;top:0;z-index:4}
+.demo a{color:inherit}
+.btn{border:1px solid var(--line2);background:var(--raise);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.fab{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);pointer-events:none}
+.fab .btn{pointer-events:auto;display:block;width:100%;max-width:728px;margin:0 auto;min-height:52px;font-size:17px}
+.kpis{display:grid;grid-template-columns:1.25fr 1fr;gap:14px 18px;margin:22px 0 8px;padding:16px 0;border-block:1px solid var(--line)}
+.kpi span{display:block;font-size:13px;color:var(--sub)}
+.kpi b{font-size:26px;line-height:1.25;font-weight:750}
+.kpi.main b{font-size:44px;line-height:1.15}.kpi.main{grid-row:span 2}
+.kpi small{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card h2{font-size:18px;line-height:1.4;margin:0}
+.card .d{font-size:13px;color:var(--sub);margin:2px 0 12px}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:16px 0 0}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-size:15px;font-weight:700;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+.chips{display:flex;gap:6px;margin:0 0 14px}
+.chips button{flex:1;border:1px solid var(--line2);background:none;border-radius:9px;min-height:40px;padding:0 4px;font-size:14px;color:var(--sub)}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+/* 橫向範圍圖 */
+.rows{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:58px 1fr 74px;gap:8px;align-items:center;min-height:44px;width:100%;border:0;background:none;padding:0;text-align:left;border-radius:8px}
+.row.on{background:var(--raise)}
+.row .l{font-weight:700;font-size:15px;line-height:1.2;padding-left:4px}.row .l small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.row .v{text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;padding-right:4px}
+.track{position:relative;height:44px;background:linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat}
+.band{position:absolute;top:15px;height:14px;border-radius:4px;background:var(--band)}
+.dot{position:absolute;top:10px;width:5px;height:24px;margin-left:-2.5px;border-radius:2px;background:var(--gold)}
+.axis{display:grid;grid-template-columns:58px 1fr 74px;gap:8px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.axis div{grid-column:2;display:flex;justify-content:space-between;margin:2px -14px 0}
+.axis div span{min-width:28px;white-space:nowrap;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);margin-bottom:6px}
+.legend i{display:inline-block;vertical-align:-1px;margin-right:6px;background:var(--gold);width:5px;height:14px;border-radius:2px}
+.legend i.b{background:var(--band);width:22px;height:11px;border-radius:3px}
+.tip{font-size:14px;background:var(--raise);border-radius:8px;padding:8px 12px;margin:8px 0 0}
+.tip:empty{display:none}
+/* 對照表 */
+.heat{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.heat th{font-size:13px;font-weight:700;color:var(--sub);padding:4px 0}
+.heat th[scope=row]{color:var(--ink);font-size:15px;text-align:left}
+.heat td{height:46px;text-align:center;border-radius:6px;font-weight:700;font-size:15px;background:none}
+.heat td small{display:block;font-weight:400;font-size:11px;line-height:1.2}
+.heat td.no{color:#8795a2;font-weight:400}
+/* 分布 */
+.hist{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line2)}
+.hist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--sub);min-width:0}
+.hist i{display:block;width:100%;max-width:24px;background:var(--gold);border-radius:4px 4px 0 0}
+.histx{display:flex;gap:2px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}.histx span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.unit{font-size:12px;color:var(--sub);text-align:center;margin:2px 0 0}
+.empty{color:var(--sub);font-size:15px;margin:4px 0}
+.mine{border-color:var(--gold)}
+.mine p{margin:6px 0}.mine .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+details.full summary{cursor:pointer;font-weight:700;min-height:32px}
+.scroll{overflow-x:auto}
+.full table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.full th,.full td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:right}.full th:first-child,.full td:first-child{text-align:left}
+.full thead th{color:var(--sub);font-size:13px}
+.notes{color:var(--sub);font-size:14px}.notes h2{font-size:16px;color:var(--ink);margin:24px 0 4px}.notes ul{margin:0;padding-left:1.2em}
+/* 彈出視窗 */
+dialog{border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(94vw,460px);max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#050910cc}
+dialog form{padding:18px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dh h2{margin:0;font-size:20px}
+.x{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;margin:-6px -10px -6px 0;color:var(--sub)}
+.f{margin:14px 0 0;border:0;padding:0;min-width:0}
+.f label,.f legend{display:block;font-weight:700;font-size:15px;padding:0;margin-bottom:5px}
+.f label small,.f legend small{font-weight:400;color:var(--sub);margin-left:6px;font-size:13px}
+.f input[type=text]{width:100%;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:0 12px;font-size:17px}
+.f input::placeholder{color:#8795a2}
+.f input[aria-invalid=true]{border-color:var(--bad)}
+.money{position:relative}.money input[type=text]{padding-right:42px}.money span{position:absolute;right:14px;top:11px;color:var(--sub)}
+.rate{display:flex;gap:6px}.rate label{flex:1;margin:0;position:relative}
+.rate input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.rate span{display:grid;place-items:center;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-size:17px}
+.rate input:checked+span{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.rate input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0}.err:empty{display:none}
+.calc{margin:14px 0 0;font-size:15px;color:var(--gold);font-weight:700;min-height:24px}
+.priv{font-size:13px;color:var(--sub);margin:10px 0 14px}
+dialog .btn.pri{width:100%;min-height:50px;font-size:17px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:var(--ink);color:var(--gold-ink);padding:10px 16px;border-radius:10px;font-weight:700;font-size:15px;z-index:9;width:max-content;max-width:90vw}
+#body.busy{opacity:.5}
+@media(min-width:600px){.kpis{grid-template-columns:1.4fr 1fr 1fr}.kpi.main{grid-row:auto}.kpi:not(.main){align-self:end}.row,.axis{grid-template-columns:80px 1fr 90px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a href="./">‹ 回光光猴首頁</a><a href="Salary.html">薪情平台 ›</a></header>
+<div class="demo" id="demo" hidden>示範資料，不是真實數字。<a href="QuarterlyBonus.html">看真實統計</a></div>
+<main>
+<h1>季分紅統計專區</h1>
+<p class="period" id="period"></p>
+<p class="lead">匿名填 4 個數字，一起看各職等領多少、等於幾個月月薪。</p>
+<div id="body" aria-live="polite"><p class="empty" style="margin-top:24px">讀取統計中…</p></div>
+<section class="notes">
+<h2>資料怎麼處理</h2>
+<ul>
+<li>不用登入，不收姓名、工號、部門。網頁只公布統計，不公開任何一筆原始資料。</li>
+<li>同一組未滿 3 人不顯示；金額四捨五入到千元。</li>
+<li>數字由大家自行填寫，未經查證，僅供參考。</li>
+<li>同一支手機每期算一筆，再填一次會更新，也可以撤回。</li>
+</ul>
+</section>
+</main>
+</div>
+<div class="fab"><button class="btn pri" id="open" type="button">填寫我的季獎金</button></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+<form id="form" novalidate>
+<div class="dh"><h2 id="dt">填寫季獎金</h2><button type="button" class="x" id="close" aria-label="關閉">×</button></div>
+<div class="f"><label for="grade">職等<small>Grade</small></label><input id="grade" type="text" placeholder="例：EA、M1" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="e-grade"><p class="err" id="e-grade"></p></div>
+<fieldset class="f"><legend>考績<small>Rating</small></legend><div class="rate" id="rate"></div><p class="err" id="e-rating"></p></fieldset>
+<div class="f"><label for="salary">月薪<small>Monthly salary・不含加班費</small></label><div class="money"><input id="salary" type="text" inputmode="numeric" placeholder="例：60,000" autocomplete="off" aria-describedby="e-salary"><span>元</span></div><p class="err" id="e-salary"></p></div>
+<div class="f"><label for="bonus">季獎金金額<small>Quarterly bonus・稅前</small></label><div class="money"><input id="bonus" type="text" inputmode="numeric" placeholder="例：120,000" autocomplete="off" aria-describedby="e-bonus"><span>元</span></div><p class="err" id="e-bonus"></p></div>
+<p class="calc" id="calc" aria-live="polite"></p>
+<p class="priv">匿名送出，只用來計算統計。為了讓你之後能修改，這支手機會記住你填的內容；共用手機請填完後按「清除這支手機的紀錄」。</p>
+<p class="err" id="e-form" role="alert"></p>
+<button class="btn pri" id="send" type="submit">送出</button>
+</form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var DEMO=new URLSearchParams(location.search).get('demo')==='1';
+var period=QB.PERIODS[0],metric='bonus',rating=0,stats=null,mem={};
+/* ---------- 小工具 ---------- */
+function get(k){try{var v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return mem[k]||null}
+function put(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=Array.from(b,function(x){return(x+256).toString(16).slice(1)}).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}
+function K(){return 'mm-qbonus-'+period.id}
+function mine(){if(DEMO)return null;try{return JSON.parse(get(K())||'null')}catch(e){return null}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function half(s){return String(s||'').replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)})}
+function digits(s){return half(s).replace(/\D/g,'')}
+function wan(v){return (Math.round(v/1000)/10).toFixed(1)}
+function fmt(v){return metric==='bonus'?wan(v)+' 萬':(+v).toFixed(1)+' 個月'}
+function gradeKey(g){var w={D:1,T:2,E:3,M:4}[g[0]]||9,s=g[1];return w*100+(s==='A'?-2:s==='B'?-1:/\d/.test(s)?+s:50)}
+function byGrade(a,b){return gradeKey(a.grade)-gradeKey(b.grade)||(a.grade<b.grade?-1:1)}
+function toast(t){var n=$('toast');n.textContent=t;n.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){n.hidden=true},3500)}
+function rpc(fn,args){return fetch(QB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:QB.key,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||'http');return j})})}
+
+/* ---------- 圖表 ---------- */
+function niceMax(v){var steps=metric==='bonus'?[20000,40000,60000,100000,160000,200000,300000,400000,600000,800000,1000000,1600000,2000000]:[1,2,3,4,6,8,10,12,16,20,24];for(var i=0;i<steps.length;i++)if(v<=steps[i])return steps[i];return Math.ceil(v)}
+function rangeChart(list,name,label){
+ var q1=metric+'_q1',q3=metric+'_q3';
+ var max=niceMax(Math.max.apply(null,list.map(function(r){return Math.max(r[metric],r[q3]||0)}))||1);
+ var p=function(v){return (v/max*100).toFixed(2)+'%'};
+ var ax=function(v){return metric==='bonus'?(v/10000)+(v?' 萬':''):v+(v?' 個月':'')};
+ return '<div class="rows">'+list.map(function(r){
+  var has=r[q1]!=null&&r[q3]!=null;
+  var tip=name(r)+'：中位數 '+fmt(r[metric])+(has?'，中間一半的人落在 '+fmt(r[q1])+'～'+fmt(r[q3]):'，滿 5 人才會顯示範圍')+'（'+r.n+' 人）';
+  return '<button type="button" class="row" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'"><span class="l">'+esc(label(r))+'<small>'+r.n+' 人</small></span><span class="track">'+
+   (has?'<i class="band" style="left:'+p(r[q1])+';width:'+p(r[q3]-r[q1])+'"></i>':'')+'<i class="dot" style="left:'+p(r[metric])+'"></i></span><span class="v">'+fmt(r[metric])+'</span></button>';
+ }).join('')+'</div><div class="axis" aria-hidden="true"><div><span>'+ax(0)+'</span><span>'+ax(max/2)+'</span><span>'+ax(max)+'</span></div></div><p class="tip" aria-live="polite"></p>';
+}
+var LEG='<div class="legend"><span><i></i>中位數</span><span><i class="b"></i>中間一半的人</span></div>';
+function mix(t){var a=[58,51,37],b=[240,205,138];return 'rgb('+a.map(function(x,i){return Math.round(x+(b[i]-x)*t)}).join(',')+')'}
+function heat(cells){
+ var gs=[];cells.slice().sort(byGrade).forEach(function(c){if(gs.indexOf(c.grade)<0)gs.push(c.grade)});
+ var vs=cells.map(function(c){return c[metric]}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);
+ return '<table class="heat"><thead><tr><th scope="col" style="text-align:left">職等</th>'+[1,2,3,4,5].map(function(r){return '<th scope="col">考績 '+r+'</th>'}).join('')+'</tr></thead><tbody>'+gs.map(function(g){
+  return '<tr><th scope="row">'+esc(g)+'</th>'+[1,2,3,4,5].map(function(r){
+   var c=cells.filter(function(x){return x.grade===g&&x.rating===r})[0];if(!c)return '<td class="no" aria-label="資料不足">–</td>';
+   var t=hi>lo?(c[metric]-lo)/(hi-lo):.5;
+   return '<td style="background:'+mix(t)+';color:'+(t>.42?'#151e27':'#fff')+'">'+(metric==='bonus'?wan(c.bonus):(+c.months).toFixed(1))+'<small>'+c.n+' 人</small></td>';
+  }).join('')+'</tr>'}).join('')+'</tbody></table>';
+}
+function hist(h){
+ var max=Math.max.apply(null,h.map(function(x){return x.n})),a=h[0].from,b=h[h.length-1].from,step=b-a>7?1:.5,m={},out=[];
+ h.forEach(function(x){var k=Math.floor(x.from/step)*step;m[k]=(m[k]||0)+x.n});
+ max=Math.max.apply(null,Object.keys(m).map(function(k){return m[k]}));
+ for(var k=Math.floor(a/step)*step;k<=b+1e-9;k+=step)out.push([k,m[k]||0]);
+ var peak=max,every=Math.ceil(out.length/8);
+ return '<div class="hist" role="img" aria-label="'+esc(out.filter(function(o){return o[1]}).map(function(o){return o[0]+' 到 '+(o[0]+step)+' 個月 '+o[1]+' 人'}).join('，'))+'">'+out.map(function(o){return '<div title="'+o[0]+'～'+(o[0]+step)+' 個月：'+o[1]+' 人">'+(o[1]?o[1]:'')+'<i style="height:'+(o[1]/peak*118)+'px"></i></div>'}).join('')+'</div><div class="histx" aria-hidden="true">'+out.map(function(o,i){return '<span>'+(i%every?'':o[0])+'</span>'}).join('')+'</div><p class="unit">獎金等於幾個月月薪（每格 '+step+' 個月，例如「2」是 2～'+(2+step)+' 個月）</p>';
+}
+function table(s){
+ function tr(n,r){var rg=function(k,f){return r[k+'_q1']!=null?f(r[k+'_q1'])+'～'+f(r[k+'_q3']):'–'},one=function(v){return (+v).toFixed(1)};
+  return '<tr><td>'+esc(n)+'</td><td>'+r.n+'</td><td>'+wan(r.bonus)+'</td><td>'+rg('bonus',wan)+'</td><td>'+one(r.months)+'</td><td>'+rg('months',one)+'</td></tr>'}
+ return '<details class="card full"><summary>看完整數字表</summary><div class="scroll"><table><thead><tr><th>組別</th><th>人數</th><th>獎金中位數（萬）</th><th>中間一半</th><th>月數中位數</th><th>中間一半</th></tr></thead><tbody>'+
+  tr('全部',s.overall)+s.by_grade.slice().sort(byGrade).map(function(r){return tr(r.grade,r)}).join('')+s.by_rating.map(function(r){return tr('考績 '+r.rating,r)}).join('')+s.cells.slice().sort(function(a,b){return byGrade(a,b)||a.rating-b.rating}).map(function(r){return tr(r.grade+'・考績 '+r.rating,r)}).join('')+'</tbody></table></div></details>';
+}
+function mineCard(s){
+ var m=mine();if(!m)return '';
+ var mo=m.bonus/m.salary,g=s.by_grade.filter(function(r){return r.grade===m.grade})[0],line;
+ if(g){var d=Math.round((mo-g.months)*10)/10;line='同職等 '+esc(m.grade)+' 的中位數是 '+wan(g.bonus)+' 萬、'+(+g.months).toFixed(1)+' 個月。'+(d===0?'你的月數和中位數差不多。':'你比中位數'+(d>0?'多 ':'少 ')+Math.abs(d).toFixed(1)+' 個月。')}
+ else line=esc(m.grade)+' 還沒滿 3 人，邀同職等的同事一起填就看得到比較。';
+ return '<section class="card mine"><h2>我的季獎金：'+wan(m.bonus)+' 萬，等於 '+mo.toFixed(1)+' 個月月薪</h2><p>'+line+'</p><div class="acts"><button class="btn" type="button" data-a="edit">修改</button><button class="btn" type="button" data-a="withdraw">撤回資料</button><button class="btn" type="button" data-a="forget">清除這支手機的紀錄</button></div></section>';
+}
+function card(t,d,b){return '<section class="card"><h2>'+t+'</h2><p class="d">'+d+'</p>'+b+'</section>'}
+function render(){
+ var s=stats,h='';if(!s)return;
+ $('open').textContent=mine()?'修改我的季獎金':'填寫我的季獎金';
+ h+=mineCard(s);
+ if(!s.overall){
+  h+='<section class="card"><h2>'+(s.total?'目前 '+s.total+' 人填寫':'還沒有人填寫')+'</h2><p class="empty">再 '+(3-s.total)+' 人就會出現第一批統計。同一職等或同一考績滿 3 人，就會顯示該組的中位數。</p><p class="empty"><a href="?demo=1" style="color:var(--gold)">先看示範圖表長什麼樣子</a></p></section>';
+  $('body').innerHTML=h;return;
+ }
+ var o=s.overall;
+ h+='<div class="kpis"><div class="kpi main"><span>季獎金等於月薪的</span><b>'+(+o.months).toFixed(1)+'</b><small>個月（中位數）</small></div><div class="kpi"><span>季獎金中位數</span><b>'+wan(o.bonus)+'</b><small>萬</small></div><div class="kpi"><span>填寫人數</span><b>'+s.total+'</b><small>人</small></div></div>';
+ h+='<div class="seg" role="group" aria-label="圖表單位"><button type="button" data-m="bonus" aria-pressed="'+(metric==='bonus')+'">看金額</button><button type="button" data-m="months" aria-pressed="'+(metric==='months')+'">看幾個月</button></div>';
+ var list=(rating?s.cells.filter(function(c){return c.rating===rating}):s.by_grade).slice().sort(byGrade),what=metric==='bonus'?'領多少':'領幾個月';
+ h+=card('各職等'+what,'選考績，只看該考績的人。點一列看細節。','<div class="chips" role="group" aria-label="考績篩選">'+[0,1,2,3,4,5].map(function(r){return '<button type="button" data-r="'+r+'" aria-pressed="'+(r===rating)+'" aria-label="'+(r?'考績 '+r:'全部考績')+'">'+(r||'全部')+'</button>'}).join('')+'</div>'+
+  (list.length?LEG+rangeChart(list,function(r){return r.grade+(rating?'・考績 '+rating:'')},function(r){return r.grade}):'<p class="empty">'+(rating?'考績 '+rating+' 還沒有任何職等滿 3 人。':'還沒有職等滿 3 人。')+'</p>')+
+  (!rating&&s.waiting_grades?'<p class="d" style="margin:10px 0 0">另有 '+s.waiting_grades+' 個職等未滿 3 人，暫不顯示。</p>':''));
+ h+=card('不同考績'+what,metric==='bonus'?'所有職等合計。金額會受職等高低影響，比較考績建議看「幾個月」。':'所有職等合計。',s.by_rating.length?LEG+rangeChart(s.by_rating.slice().sort(function(a,b){return a.rating-b.rating}),function(r){return '考績 '+r.rating},function(r){return '考績 '+r.rating}):'<p class="empty">還沒有考績滿 3 人。</p>');
+ h+=card('職等 × 考績對照','中位數，單位：'+(metric==='bonus'?'萬元':'個月')+'。顏色越亮越高，「–」是未滿 3 人。',s.cells.length?heat(s.cells):'<p class="empty">同職等且同考績滿 3 人後就會顯示。</p>');
+ h+=card('大家領幾個月','每一段有多少人。',s.hist&&s.hist.length?hist(s.hist):'<p class="empty">滿 10 人後顯示，還差 '+Math.max(0,10-s.total)+' 人。</p>');
+ h+=table(s);
+ $('body').innerHTML=h;
+}
+$('body').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){metric=b.dataset.m;render();$('body').querySelector('[data-m='+metric+']').focus({preventScroll:true})}
+ else if(b.dataset.r!=null){rating=+b.dataset.r;render();$('body').querySelector('[data-r="'+rating+'"]').focus({preventScroll:true})}
+ else if(b.dataset.tip){show(b)}
+ else if(b.dataset.a==='edit')openForm();
+ else if(b.dataset.a==='forget'){if(confirm('清除後，這支手機不再顯示你的數字，也無法再修改或撤回。統計裡的資料會保留。確定清除？')){del(K());render();toast('已清除這支手機的紀錄')}}
+ else if(b.dataset.a==='withdraw'){if(!confirm('確定撤回這筆資料？撤回後會從統計中刪除。'))return;b.disabled=true;rpc('withdraw_quarterly_bonus',{p_period:period.id,p_token:mine().token}).then(function(){del(K());toast('已撤回');return load()}).catch(function(){b.disabled=false;toast('撤回失敗，請稍後再試')})}
+});
+function show(b){var c=b.closest('.card');c.querySelectorAll('.row.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');c.querySelector('.tip').textContent=b.dataset.tip}
+$('body').addEventListener('focusin',function(e){var b=e.target.closest('.row');if(b)show(b)});
+$('body').addEventListener('mouseover',function(e){var b=e.target.closest('.row');if(b&&matchMedia('(hover:hover)').matches)show(b)});
+
+/* ---------- 表單 ---------- */
+var dlg=$('dlg');
+$('rate').innerHTML=[1,2,3,4,5].map(function(r){return '<label><input type="radio" name="rating" value="'+r+'" aria-label="考績 '+r+'"><span>'+r+'</span></label>'}).join('');
+function comma(n){return n?Number(n).toLocaleString('en-US'):''}
+function err(k,t){$('e-'+k).textContent=t||'';if($(k))$(k).setAttribute('aria-invalid',t?'true':'false')}
+function openForm(){
+ if(DEMO){toast('示範模式不能填寫，請先切回真實統計');return}
+ var m=mine();$('form').reset();['grade','rating','salary','bonus','form'].forEach(function(k){err(k)});
+ if(m){$('grade').value=m.grade;$('salary').value=comma(m.salary);$('bonus').value=comma(m.bonus);document.querySelector('[name=rating][value="'+m.rating+'"]').checked=true}
+ $('dt').textContent=m?'修改季獎金':'填寫季獎金';$('send').textContent=m?'更新':'送出';calc();dlg.showModal();
+}
+$('open').onclick=openForm;$('close').onclick=function(){dlg.close()};
+dlg.addEventListener('click',function(e){if(e.target===dlg&&!$('grade').value&&!$('salary').value)dlg.close()});
+['salary','bonus'].forEach(function(k){$(k).addEventListener('input',function(e){if(e.isComposing)return;var t=this,after=digits(t.value.slice(t.selectionStart)).length;t.value=comma(digits(t.value).slice(0,9));var i=t.value.length,c=0;while(i>0&&c<after){i--;if(/\d/.test(t.value[i]))c++}t.setSelectionRange(i,i);err(k);calc()})});
+$('grade').addEventListener('input',function(){err('grade')});
+$('rate').addEventListener('change',function(){err('rating')});
+function calc(){var s=+digits($('salary').value),b=+digits($('bonus').value);$('calc').textContent=s>=20000&&b?'= '+wan(b)+' 萬，等於 '+(b/s).toFixed(1)+' 個月月薪':''}
+$('form').addEventListener('submit',function(e){
+ e.preventDefault();
+ var g=half($('grade').value).toUpperCase().replace(/[^A-Z0-9]/g,''),r=document.querySelector('[name=rating]:checked'),s=+digits($('salary').value),bt=digits($('bonus').value),b=+bt;
+ err('grade',/^[A-Z][A-Z0-9]$/.test(g)?'':'請填兩碼職等，例如 EA、M1');
+ err('rating',r?'':'請選擇考績');
+ err('salary',!s?'請填月薪':s<20000?'金額太小，請填完整數字（單位是元，不是萬）':s>1000000?'金額太大，請再確認':'');
+ err('bonus',bt===''?'請填季獎金金額':b>0&&b<1000?'金額太小，請填完整數字（單位是元，不是萬）':s>=20000&&(b>s*24||b>10000000)?'獎金超過 24 個月月薪，請再確認':'');
+ err('form');
+ var bad=$('form').querySelector('[aria-invalid=true]');if(bad){bad.focus();return}if(!r)return;
+ var old=mine(),m={token:old?old.token:uuid(),grade:g,rating:+r.value,salary:s,bonus:b},btn=$('send'),txt=btn.textContent;
+ btn.disabled=true;btn.textContent='送出中…';
+ rpc('submit_quarterly_bonus',{p_period:period.id,p_grade:g,p_rating:m.rating,p_salary:s,p_bonus:b,p_token:m.token}).then(function(){
+  put(K(),JSON.stringify(m));dlg.close();toast(old?'已更新':'已送出，謝謝你的分享');window.scrollTo({top:0});return load();
+ }).catch(function(x){err('form',/too_busy/.test(x.message)?'現在填寫的人很多，請一分鐘後再送一次':/period_closed/.test(x.message)?'這一期已停止填寫':'送出失敗，請檢查網路後再試一次。你填的內容還在。')}).then(function(){btn.disabled=false;btn.textContent=txt});
+});
+
+/* ---------- 讀取 ---------- */
+function load(){
+ $('body').classList.add('busy');
+ return (DEMO?Promise.resolve(demoStats()):rpc('get_quarterly_bonus_stats',{p_period:period.id})).then(function(s){stats=s;render()}).catch(function(){
+  if(stats)toast('統計更新失敗，稍後再試');else{$('body').innerHTML='<section class="card"><h2>暫時讀不到統計</h2><p class="empty">請檢查網路後重試。</p><button class="btn" type="button" id="retry">重試</button></section>';$('retry').onclick=load}
+ }).then(function(){$('body').classList.remove('busy')});
+}
+/* 示範資料：固定亂數產生，只用於 ?demo=1 */
+function demoStats(){
+ var x=7,rnd=function(){x=(x*16807)%2147483647;return x/2147483647},base={T2:42000,T3:50000,EA:55000,E1:60000,E2:70000,E3:86000,M1:110000,M2:140000},cnt={T2:9,T3:14,EA:12,E1:22,E2:30,E3:18,M1:8,M2:2},rows=[];
+ Object.keys(cnt).forEach(function(g){for(var i=0;i<cnt[g];i++){var q=rnd(),r=q<.06?1:q<.18?2:q<.68?3:q<.92?4:5,sal=base[g]*(.88+rnd()*.24);rows.push({grade:g,rating:r,bonus:sal*(1.1+r*.3+rnd()*.6),sal:sal})}});
+ rows.forEach(function(r){r.months=r.bonus/r.sal});
+ var qt=function(a,p){a=a.slice().sort(function(m,n){return m-n});var i=(a.length-1)*p,f=Math.floor(i);return a[f]+(i-f)*((a[f+1]||a[f])-a[f])};
+ var agg=function(l,e){var o=Object.assign({n:l.length},e);[['bonus',1000],['months',.1]].forEach(function(k){var a=l.map(function(r){return r[k[0]]}),R=function(v){return Math.round(v/k[1])*k[1]};o[k[0]]=R(qt(a,.5));if(l.length>4){o[k[0]+'_q1']=R(qt(a,.25));o[k[0]+'_q3']=R(qt(a,.75))}});return o};
+ var out={total:rows.length,overall:agg(rows),by_grade:[],by_rating:[],cells:[],waiting_grades:0,hist:[]};
+ Object.keys(cnt).forEach(function(g){var l=rows.filter(function(r){return r.grade===g});if(l.length>2)out.by_grade.push(agg(l,{grade:g}));else out.waiting_grades++;[1,2,3,4,5].forEach(function(k){var c=l.filter(function(r){return r.rating===k});if(c.length>2)out.cells.push(agg(c,{grade:g,rating:k}))})});
+ [1,2,3,4,5].forEach(function(k){var l=rows.filter(function(r){return r.rating===k});if(l.length>2)out.by_rating.push(agg(l,{rating:k}))});
+ for(var k=0;k<20;k+=.5){var n=rows.filter(function(r){return r.months>=k&&r.months<k+.5}).length;if(n)out.hist.push({from:k,n:n})}
+ return out;
+}
+$('period').textContent='統計期別：'+period.label;$('demo').hidden=!DEMO;
+load();
+})();
+</script>
+</body>
+</html>
