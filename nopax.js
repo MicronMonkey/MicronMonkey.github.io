@@ -57,7 +57,7 @@ function zoom(){
   if(!one)ends.push({s:s,y:Y(s.q[2]),v:s.q[2]})});
  h+='<circle cx="'+X(0)+'" cy="'+Y(q1).toFixed(1)+'" r="6" fill="#047857" stroke="#fff" stroke-width="2"/><text class="nv" x="'+X(0)+'" y="'+(Y(q1)-12).toFixed(1)+'" text-anchor="middle">'+(en?(q1/10).toFixed(1):Math.round(q1))+'</text>';
  ends.sort(function(p,q){return p.y-q.y});for(k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15;
- ends.forEach(function(e){h+='<path d="M'+(X(3)+6)+' '+Y(e.v).toFixed(1)+'L'+(X(3)+14)+' '+e.y.toFixed(1)+'" stroke="'+e.s.c+'"/><text x="'+(X(3)+17)+'" y="'+(e.y+4).toFixed(1)+'" style="fill:'+e.s.c+';font-weight:800;font-size:'+(en?10.5:12)+'px">'+(en?e.s.e+' '+(e.v/10).toFixed(1):e.s.n+' '+Math.round(e.v))+'</text>'});
+ ends.forEach(function(e){h+='<path d="M'+(X(3)+6)+' '+Y(e.v).toFixed(1)+'L'+(X(3)+14)+' '+e.y.toFixed(1)+'" stroke="'+e.s.c+'"/><text x="'+(X(3)+17)+'" y="'+(e.y+4).toFixed(1)+'" style="fill:'+e.s.c+';font-weight:800;font-size:'+(en?10.5:12)+'px">'+(en?e.s.e.replace('Morgan ','M. ')+' '+(e.v/10).toFixed(1):e.s.n+' '+Math.round(e.v))+'</text>'});
  ['Q1','Q2E','Q3E','Q4E'].forEach(function(t,i){h+='<text class="nq" x="'+X(i).toFixed(1)+'" y="'+(bot+18)+'" text-anchor="middle">'+t+'</text>'});
  return '<svg class="nx" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+L('各機構推估的 NOPAX','NOPAX implied by each institution')+'">'+h+'</svg><ul class="nl">'+INST.filter(function(s){return s.q[1]==null}).map(function(s){return '<li><svg width="12" height="12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="'+s.c+'"/></svg>'+L(s.n+'（只有 Q2）',s.e+' (Q2 only)')+' '+v(s.q[0])+'</li>'}).join('')+'<li><i class="r"></i>'+L('最低到最高','Low to high')+'</li></ul>';
 }
