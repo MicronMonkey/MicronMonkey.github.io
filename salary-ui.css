@@ -140,3 +140,6 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 .pr{position:relative;overflow:visible;margin:9px 0 8px}.pr .md{position:absolute;top:50%;transform:translate(-50%,-50%)}
 .heat td{position:relative}.heat td.im{outline:3px solid #facc15;outline-offset:-1px;box-shadow:inset 0 0 0 1.5px #0f172a}.heat td .md{position:absolute;top:-11px;right:-8px;z-index:1}
 .raw tr.im{background:#fef9c3}.histx .md{display:grid;margin:2px auto 0}
+.give{grid-template-columns:repeat(3,1fr)!important}.give button,.give a{flex-direction:column;gap:2px;font-size:14px;min-height:58px;padding:6px 4px}
+.seg button{border:1px solid transparent}.seg{border:1px solid #d5deea;background:#fff}dialog .seg{margin:10px 0 8px}
+#nopax>.h3{margin:16px 0 2px}#nopax .nm b{color:var(--ink)}
