@@ -155,6 +155,36 @@ function table(s){
  return '<details class="card full"><summary>'+L('看完整數字表','Full number table')+'</summary><div class="scroll"><table><thead><tr>'+[L('組別','Group'),L('人數','People'),L('獎金中位數（萬）','Median bonus (NT$)'),L('箱子範圍','Middle 50%'),L('最低～最高','Low–high'),L('月數中位數','Median months'),L('箱子範圍','Middle 50%'),L('最低～最高','Low–high')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+
   tr(L('全部','All'),s.overall)+s.by_grade.slice().sort(byGrade).map(function(r){return tr(r.grade,r)}).join('')+s.by_rating.map(function(r){return tr(L('考績 ','Rating ')+r.rating,r)}).join('')+s.cells.slice().sort(function(a,b){return byGrade(a,b)||a.rating-b.rating}).map(function(r){return tr(r.grade+L('・考績 ',', rating ')+r.rating,r)}).join('')+'</tbody></table></div></details>';
 }
+/* ---------- 月薪和季獎金的關係。公式由大家填的 Q1 資料回歸得出（2026/12/25，145 筆，考績 3 的 R² 0.99），不是公司公布的。
+   (a 萬 + b × 月薪) × 考績倍數。換新的一期要重新算，再改這裡的 id 和數字 ---------- */
+var RG={id:'2027-01',a:250000,b:2.5,k:{3:1,4:1.1,5:1.1}},RGP=[];
+function rgf(sal,rt){return (RG.a+RG.b*sal)*RG.k[rt]}
+function regCard(){
+ if(DEMO||period.id!==RG.id||!raw||!raw.rows)return '';
+ /* 考績 1、2 和離公式超過 25% 的（多半是填 0 或填錯）不畫 */
+ var P=raw.rows.filter(function(x){return RG.k[x.rating]&&Math.abs(x.bonus/rgf(x.salary,x.rating)-1)<=.25}),cut=raw.rows.length-P.length;if(P.length<30)return '';
+ var W=360,H=300,l=34,rt=10,t=12,bt=44,xs=P.map(function(x){return x.salary/1e4}),ys=P.map(function(x){return x.bonus/1e4}),x0=2,x1=Math.ceil((Math.max.apply(null,xs)+.5)/2)*2,y0=20,y1=Math.ceil((Math.max.apply(null,ys)+3)/10)*10,X=function(v){return l+(W-l-rt)*(v-x0)/(x1-x0)},Y=function(v){return H-bt-(H-bt-t)*(v-y0)/(y1-y0)},F=function(v){return v.toFixed(1)},h='',i,st=x1>14?4:2,C={3:'#1d4ed8',4:'#d97706'},m=mine();
+ for(i=y0;i<=y1;i+=20)h+='<path d="M'+l+' '+F(Y(i))+'H'+(W-rt)+'" stroke="#e2e8f0"/><text x="'+(l-6)+'" y="'+F(Y(i)+4)+'" text-anchor="end">'+(en?i*10:i)+'</text>';
+ for(i=x0;i<=x1;i+=st)h+='<text x="'+F(X(i))+'" y="'+(H-bt+18)+'" text-anchor="middle">'+(en?i*10:i)+'</text>';
+ h+='<text x="'+F((l+W-rt)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+L('月薪（萬）','Monthly salary (thousand NT$)')+'</text>';
+ [4,3].forEach(function(k){h+='<path d="M'+F(X(x0))+' '+F(Y(rgf(x0*1e4,k)/1e4))+'L'+F(X(x1))+' '+F(Y(rgf(x1*1e4,k)/1e4))+'" stroke="'+C[k]+'" stroke-width="2.5"'+(k===4?' stroke-dasharray="9 4"':'')+' fill="none"/>'});
+ RGP=P.map(function(x){return {x:X(x.salary/1e4),y:Y(x.bonus/1e4),d:x}});
+ RGP.forEach(function(p){h+=p.d.rating===3?'<circle cx="'+F(p.x)+'" cy="'+F(p.y)+'" r="3.4" fill="#1d4ed8" fill-opacity=".6" stroke="#fff" stroke-width=".7"/>':'<path d="M'+F(p.x)+' '+F(p.y-4.4)+'l4.4 7.6h-8.8z" fill="#d97706" fill-opacity=".8" stroke="#fff" stroke-width=".7"/>'});
+ if(m&&m.salary/1e4>=x0&&m.salary/1e4<=x1&&m.bonus/1e4>=y0&&m.bonus/1e4<=y1)h+='<circle cx="'+F(X(m.salary/1e4))+'" cy="'+F(Y(m.bonus/1e4))+'" r="9" fill="#fde047" stroke="#0f172a" stroke-width="2"/><text x="'+F(X(m.salary/1e4))+'" y="'+F(Y(m.bonus/1e4)+4)+'" text-anchor="middle" style="fill:#0f172a;font-weight:800;font-size:'+(en?8:10)+'px">'+L('我','Me')+'</text>';
+ return '<section class="card" id="reg"><h2>📐 '+L('月薪和季獎金的關係','How salary relates to the bonus')+'</h2><div style="background:var(--tint);border-radius:12px;padding:12px 4px;margin:10px 0 12px;text-align:center"><b style="display:block;font-size:clamp(15px,4vw,19px);line-height:1.5">'+L('季獎金 ≈（25 萬 + 月薪 × 2.5）<span style="white-space:nowrap">× 考績倍數</span>','Bonus ≈ (NT$250K + salary × 2.5) × rating factor')+'</b><small style="display:block;font-size:13px;color:var(--sub);margin-top:2px">'+L('考績 3 是 1.0 倍，考績 4、5 是 1.1 倍','Rating 3 = 1.0×; ratings 4 and 5 = 1.1×')+'</small></div>'+
+ '<ul class="nl"><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1d4ed8"/></svg>'+L('考績 3','Rating 3')+'</li><li><svg width="12" height="12" aria-hidden="true"><path d="M6 1l5.5 10H.5z" fill="#d97706"/></svg>'+L('考績 4、5','Ratings 4 and 5')+'</li></ul>'+
+ '<svg id="regS" class="sc" style="cursor:pointer" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+L('月薪和季獎金散布圖，'+P.length+' 筆幾乎都落在兩條直線上。月薪 10 萬時，考績 3 約 50 萬，考績 4、5 約 55 萬。','Scatter of salary and bonus. '+P.length+' entries fall close to two straight lines. At NT$100K salary: about NT$500K for rating 3 and NT$550K for ratings 4 and 5.')+'">'+h+'</svg><p class="tip" id="regT" aria-live="polite"></p><p class="unit">'+L('縱軸：季獎金（萬）。一個點是一個人，點一下看數字。','Vertical: bonus (thousand NT$). One mark per person; tap for numbers.')+'</p>'+
+ '<p class="d" style="margin:10px 0 0">'+L('由大家填的資料推算，不是公司公布的公式。'+(cut?'考績 1、2 和差距過大的 '+cut+' 筆沒有畫。':''),'Worked out from entries here, not a formula published by Micron.'+(cut?' '+cut+' entries (ratings 1–2 or far off the line) are not drawn.':''))+'</p></section>';
+}
+/* 點圖：找最近的一個點 */
+$('body').addEventListener('click',function(e){
+ var g=e.target.closest&&e.target.closest('#regS');if(!g||!RGP.length)return;
+ var b=g.getBoundingClientRect(),x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*300/b.height,n=null,q=1e9;
+ RGP.forEach(function(p){var d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<q){q=d;n=p}});
+ var o=g.querySelector('.pk');if(o)o.remove();if(q>900){$('regT').innerHTML='';return}
+ var c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','pk');c.setAttribute('cx',n.x);c.setAttribute('cy',n.y);c.setAttribute('r',8);c.setAttribute('fill','none');c.setAttribute('stroke','#0f172a');c.setAttribute('stroke-width',2);g.appendChild(c);
+ $('regT').innerHTML='<strong>'+esc(n.d.grade)+L('・考績 ',', rating ')+n.d.rating+'</strong>'+[[L('月薪','Salary'),money(n.d.salary)],[L('季獎金','Bonus'),money(n.d.bonus)],[L('公式','Formula'),money(rgf(n.d.salary,n.d.rating))]].map(function(r){return '<span><i>'+r[0]+'</i><b>'+r[1]+'</b></span>'}).join('');
+});
 /* ---------- 逐筆清單（滿 50 筆才由資料庫提供） ---------- */
 function rawRows(){
  var l=(raw&&raw.rows||[]).filter(function(x){return !rawG||x.grade===rawG}).slice();
@@ -241,7 +271,7 @@ function render(){
  h+=card('🏅 '+L('不同考績'+what,'By rating: '+what),bo?L('所有職等合計。金額會受職等高低影響，比較考績建議看「幾個月」。','All grades combined. Amounts depend on grade, so “Months of salary” compares ratings better.'):L('所有職等合計。','All grades combined.'),s.by_rating.length?boxChart(s.by_rating.slice().sort(function(a,b){return a.rating-b.rating}),function(r){return L('考績 ','Rating ')+r.rating},function(r){return L('考績','R')+r.rating},function(r){var m=mine();return m&&r.rating===m.rating}):'<p class="empty">'+L('還沒有考績滿 3 人。','No rating has 3 people yet.')+'</p>');
  h+=card('🗂️ '+L('職等 × 考績對照','Grade × rating'),L('中位數，單位：'+(bo?'萬元':'個月')+'。顏色越深越高，「–」是未滿 3 人。','Medians in '+(bo?'thousand NT$':'months')+'. Darker = higher. “–” means fewer than 3 people.'),s.cells.length?heat(s.cells):'<p class="empty">'+L('同職等且同考績滿 3 人後就會顯示。','Shown once a grade and rating pair has 3 people.')+'</p>');
  h+=card('📊 '+L('大家領幾個月','How many months people get'),L('每一段有多少人。','People in each range.'),s.hist&&s.hist.length?hist(s.hist):'<p class="empty">'+L('滿 10 人後顯示，還差 '+Math.max(0,10-s.total)+' 人。','Shown at 10 people, '+Math.max(0,10-s.total)+' to go.')+'</p>');
- h+=table(s)+rawCard();
+ h+=regCard()+table(s)+rawCard();
  $('body').innerHTML=h;
  var m=mine(),w=m?m.grade:'E2';document.querySelectorAll('.bx-s').forEach(function(n){var c=[].filter.call(n.querySelectorAll('.g'),function(x){return x.textContent===w})[0];if(c){c=c.parentNode;n.scrollLeft=c.offsetLeft-n.clientWidth/2+c.offsetWidth/2}});
 }
