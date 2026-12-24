@@ -78,7 +78,7 @@ function frame(){
   L('滿 50 筆後會公開逐筆清單，列出每個人填的職等、考績、月薪和獎金。','Once there are 50 entries, a raw list shows each person’s grade, rating, salary and bonus.'),
   L('圖表：同一組滿 3 人才顯示，滿 5 人才畫箱型圖。中位數和箱子取到千元，最高、最低和離群值取到 5 千元。','Charts: a group needs 3 people to appear and 5 for a box plot. Medians and boxes are rounded to NT$1,000; highest, lowest and outliers to NT$5,000.'),
   L('數字由大家自行填寫，未經查證，僅供參考。','Self-reported and unverified. For reference only.'),
-  L('同一支手機每期算一筆，再填一次會更新，也可以撤回。','One entry per device per period. Submitting again updates it, and you can withdraw it.')].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+  L('同一支手機每期算一筆，可以用「修改我的季獎金」更新。','One entry per device per period. Use “Edit my bonus” to update it.')].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
 }
 function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=Array.from(b,function(x){return(x+256).toString(16).slice(1)}).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}
 function K(){return 'mm-qbonus-'+period.id}
@@ -157,7 +157,7 @@ function table(s){
 }
 /* ---------- 月薪和季獎金的關係。公式由大家填的 Q1 資料回歸得出（2026/12/25，145 筆，考績 3 的 R² 0.99），不是公司公布的。
    (a 萬 + b × 月薪) × 考績倍數。換新的一期要重新算，再改這裡的 id 和數字 ---------- */
-var RG={id:'2027-01',a:250000,b:2.5,k:{3:1,4:1.1,5:1.1}},RGP=[];
+var RG={id:'2027-01',a:250000,b:2.5,k:{3:1,4:1.1,5:1.1}},RGP=[],rgG='';
 function rgf(sal,rt){return (RG.a+RG.b*sal)*RG.k[rt]}
 function regCard(){
  if(DEMO||period.id!==RG.id||!raw||!raw.rows)return '';
@@ -169,11 +169,16 @@ function regCard(){
  h+='<text x="'+F((l+W-rt)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+L('月薪（萬）','Monthly salary (thousand NT$)')+'</text>';
  [4,3].forEach(function(k){h+='<path d="M'+F(X(x0))+' '+F(Y(rgf(x0*1e4,k)/1e4))+'L'+F(X(x1))+' '+F(Y(rgf(x1*1e4,k)/1e4))+'" stroke="'+C[k]+'" stroke-width="2.5"'+(k===4?' stroke-dasharray="9 4"':'')+' fill="none"/>'});
  RGP=P.map(function(x){return {x:X(x.salary/1e4),y:Y(x.bonus/1e4),d:x}});
+ var on=function(p){return !rgG||p.d.grade===rgG},gs=[],df;P.forEach(function(x){if(gs.indexOf(x.grade)<0)gs.push(x.grade)});gs.sort(function(a,b){return gradeKey(a)-gradeKey(b)});if(rgG&&gs.indexOf(rgG)<0)rgG='';
+ df=RGP.filter(on).map(function(p){return Math.abs(p.d.bonus-rgf(p.d.salary,p.d.rating))}).sort(function(a,b){return a-b});
+ RGP.filter(function(p){return !on(p)}).forEach(function(p){h+='<circle cx="'+F(p.x)+'" cy="'+F(p.y)+'" r="2.4" fill="#94a3b8" fill-opacity=".45"/>'});
+ RGP=RGP.filter(on);
  RGP.forEach(function(p){h+=p.d.rating===3?'<circle cx="'+F(p.x)+'" cy="'+F(p.y)+'" r="3.4" fill="#1d4ed8" fill-opacity=".6" stroke="#fff" stroke-width=".7"/>':'<path d="M'+F(p.x)+' '+F(p.y-4.4)+'l4.4 7.6h-8.8z" fill="#d97706" fill-opacity=".8" stroke="#fff" stroke-width=".7"/>'});
  if(m&&m.salary/1e4>=x0&&m.salary/1e4<=x1&&m.bonus/1e4>=y0&&m.bonus/1e4<=y1)h+='<circle cx="'+F(X(m.salary/1e4))+'" cy="'+F(Y(m.bonus/1e4))+'" r="9" fill="#fde047" stroke="#0f172a" stroke-width="2"/><text x="'+F(X(m.salary/1e4))+'" y="'+F(Y(m.bonus/1e4)+4)+'" text-anchor="middle" style="fill:#0f172a;font-weight:800;font-size:'+(en?8:10)+'px">'+L('我','Me')+'</text>';
  return '<section class="card" id="reg"><h2>📐 '+L('月薪和季獎金的關係','How salary relates to the bonus')+'</h2><div style="background:var(--tint);border-radius:12px;padding:12px 4px;margin:10px 0 12px;text-align:center"><b style="display:block;font-size:clamp(15px,4vw,19px);line-height:1.5">'+L('季獎金 ≈（25 萬 + 月薪 × 2.5）<span style="white-space:nowrap">× 考績倍數</span>','Bonus ≈ (NT$250K + salary × 2.5) × rating factor')+'</b><small style="display:block;font-size:13px;color:var(--sub);margin-top:2px">'+L('考績 3 是 1.0 倍，考績 4、5 是 1.1 倍','Rating 3 = 1.0×; ratings 4 and 5 = 1.1×')+'</small></div>'+
  '<ul class="nl"><li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1d4ed8"/></svg>'+L('考績 3','Rating 3')+'</li><li><svg width="12" height="12" aria-hidden="true"><path d="M6 1l5.5 10H.5z" fill="#d97706"/></svg>'+L('考績 4、5','Ratings 4 and 5')+'</li></ul>'+
  '<svg id="regS" class="sc" style="cursor:pointer" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+L('月薪和季獎金散布圖，'+P.length+' 筆幾乎都落在兩條直線上。月薪 10 萬時，考績 3 約 50 萬，考績 4、5 約 55 萬。','Scatter of salary and bonus. '+P.length+' entries fall close to two straight lines. At NT$100K salary: about NT$500K for rating 3 and NT$550K for ratings 4 and 5.')+'">'+h+'</svg><p class="tip" id="regT" aria-live="polite"></p><p class="unit">'+L('縱軸：季獎金（萬）。一個點是一個人，點一下看數字。','Vertical: bonus (thousand NT$). One mark per person; tap for numbers.')+'</p>'+
+ '<div class="chips" id="regC" role="group" aria-label="'+L('選職等','Grade')+'" style="margin-top:10px">'+[['',L('全部','All')]].concat(gs.map(function(g){return[g,g]})).map(function(o){return '<button type="button" data-rg="'+esc(o[0])+'" aria-pressed="'+(o[0]===rgG)+'">'+(o[0]?'<i style="--c:'+gc(o[0])+'"></i>':'')+esc(o[1])+'</button>'}).join('')+'</div><p class="unit" aria-live="polite" style="font-size:13px;margin-top:8px">'+(rgG||L('全部','All'))+L('：'+df.length+' 筆，和線的差距中位數約 ',': '+df.length+(df.length===1?' entry':' entries')+', median distance from the line about ')+money(df[Math.floor((df.length-1)/2)])+'</p>'+
  '<p class="d" style="margin:10px 0 0">'+L('由大家填的資料推算，不是公司公布的公式。'+(cut?'考績 1、2 和差距過大的 '+cut+' 筆沒有畫。':''),'Worked out from entries here, not a formula published by Micron.'+(cut?' '+cut+' entries (ratings 1–2 or far off the line) are not drawn.':''))+'</p></section>';
 }
 /* 點圖：找最近的一個點 */
@@ -209,7 +214,7 @@ function mineCard(s){
  if(raw&&raw.rows){var gl=raw.rows.filter(function(x){return x.grade===m.grade}),B=function(t,k,kg,l){var w=l.length?Math.round(l.filter(function(x){return x.months<mo}).length/l.length*100):0,p=l.length<5?0:Math.min(99,Math.max(1,w));if(p)share.push({k:k,kg:kg,p:p,s:L('贏過 '+w+'% 的人','Above '+w+'% of people')});return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i>'+ME('left:'+p+'%')+'</i>':'<b class="s">'+L('資料太少','Too few')+'</b>')+'<small>'+L('共 '+l.length+' 人','of '+ppl(l.length))+'</small></div>'};
   pr='<div class="res">'+B('🏅 '+L('同職等 '+G+' 的月數','Months, among '+G),L('獎金月數・同職等','Bonus months, my grade'),L('獎金月數・同職等 '+m.grade,'Bonus months, among '+m.grade),gl)+B('🐒 '+L('全部人的月數','Months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),raw.rows)+'</div>'+(share.length?'<button class="btn shr" type="button" data-a="share">📤 '+L('產生 PR 分享卡（不含金額）','Make a PR share card (no amounts)')+'</button>':'')}
  else pr='<p class="d" style="margin-top:8px">'+L('逐筆資料滿 50 筆後，這裡會顯示你的 PR 值。','Your PR appears here once there are 50 entries.')+'</p>';
- return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn pri" type="button" data-a="edit">'+L('修改','Edit')+'</button><button class="btn" type="button" data-a="withdraw">'+L('撤回資料','Withdraw')+'</button><button class="btn" type="button" data-a="forget">'+L('清除這支手機的紀錄','Clear this device’s record')+'</button></div></section>';
+ return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn" type="button" data-a="forget">'+L('清除我的定位','Clear my position')+'</button></div></section>';
 }
 /* ---------- FY27 全年試算：Q1 實際 × 各季獎金池基礎的倍數（NOPAT.ratio）。Q1 全現金，Q2～Q4 現金、股票各半 ---------- */
 var fcG='',fcIn='';
@@ -279,6 +284,7 @@ $('body').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
  if(b.dataset.s){if(rawSort===b.dataset.s)rawDesc=!rawDesc;else{rawSort=b.dataset.s;rawDesc=b.dataset.s!=='grade'}redrawRaw()}
  else if(b.dataset.fc!=null){fcG=b.dataset.fc;$('fc').outerHTML=fcCard(stats);var fi=$('fcIn')||$('fc').querySelector('[data-fc="'+fcG+'"]');fi.focus({preventScroll:true})}
+ else if(b.dataset.rg!=null){rgG=b.dataset.rg;var rx=$('regC').scrollLeft;$('reg').outerHTML=regCard();$('regC').scrollLeft=rx;$('regC').querySelector('[data-rg="'+rgG+'"]').focus({preventScroll:true})}
  else if(b.dataset.more){rawShow+=50;redrawRaw()}
  else if(b.dataset.m){metric=b.dataset.m;render();$('body').querySelector('[data-m='+metric+']').focus({preventScroll:true})}
  else if(b.dataset.ser!=null){ser=b.dataset.ser;render();$('body').querySelector('[data-ser="'+ser+'"]').focus({preventScroll:true})}
@@ -286,9 +292,8 @@ $('body').addEventListener('click',function(e){
  else if(b.dataset.tip){show(b)}
  else if(b.dataset.a==='edit')openForm();
  else if(b.dataset.a==='share')PRCard.open({en:en,c1:'#047857',c2:'#0f766e',title:(DEMO?L('（示範）','(Demo) '):'')+L('我的季獎金 PR 值','My quarterly bonus PR'),items:share,url:'micronmonkey.github.io/QuarterlyBonus.html',file:'my-bonus-pr'});
- else if(DEMO&&/^(forget|withdraw)$/.test(b.dataset.a))toast(L('這是示範資料','This is demo data'));
- else if(b.dataset.a==='forget'){if(confirm(L('清除後，這支手機不再顯示你的數字，也無法再修改或撤回。統計裡的資料會保留。確定清除？','This device will forget your numbers and you can no longer edit or withdraw them. The entry stays in the stats. Clear it?'))){del(K());render();toast(L('已清除這支手機的紀錄','Cleared from this device'))}}
- else if(b.dataset.a==='withdraw'){if(!confirm(L('確定撤回這筆資料？撤回後會從統計中刪除。','Withdraw this entry? It will be deleted from the stats.')))return;b.disabled=true;rpc('withdraw_quarterly_bonus',{p_period:period.id,p_token:mine().token}).then(function(){del(K());toast(L('已撤回','Withdrawn'));return load()}).catch(function(){b.disabled=false;toast(L('撤回失敗，請稍後再試','Failed. Try again later.'))})}
+ else if(DEMO&&b.dataset.a==='forget')toast(L('這是示範資料','This is demo data'));
+ else if(b.dataset.a==='forget'){if(confirm(L('清除後，這支手機不再顯示你的數字，也無法再修改。已送出的資料會保留在統計裡。\n\n如果只是要改數字，請按「修改我的季獎金」，不要清除後重填，否則會變成兩筆。\n\n確定清除？','This device will forget your numbers and you can no longer edit them. The submitted entry stays in the stats.\n\nTo change a number, use “Edit my bonus” instead; clearing and refilling would create a second entry.\n\nClear it?'))){del(K());render();toast(L('已清除這支手機的紀錄','Cleared from this device'))}}
 });
 function show(b){var c=b.closest('.card');c.querySelectorAll('.col.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');c.querySelector('.tip').innerHTML=tipHTML(b.dataset.tip)}
 function tipHTML(t){t=JSON.parse(t);return '<strong>'+esc(t[0])+'</strong>'+t[1].map(function(r){return '<span>'+(r[0]?'<i>'+esc(r[0])+'</i>':'')+'<b>'+esc(r[1])+'</b></span>'}).join('')}
@@ -304,7 +309,7 @@ function formHTML(m){return '<div class="dh"><h2 id="dt">💰 '+(m?L('修改我�
  '<fieldset class="f"><legend>'+L('考績（Ranking）','Rating')+'<small>1～5</small></legend><div class="pick" id="rate">'+[1,2,3,4,5].map(function(r){return '<label><input type="radio" name="rating" value="'+r+'" aria-label="'+L('考績 ','Rating ')+r+'"><span>'+r+'</span></label>'}).join('')+'</div><p class="err" id="e-rating"></p></fieldset>'+
  fld('salary',L('月薪','Monthly salary'),L('底薪，不含加班費；單位：元，如：60000','base pay, no overtime; in NT$, e.g. 60000'),L('例：60,000','e.g. 60,000'),L('元','NT$'))+
  fld('bonus',L('季獎金金額','Quarterly bonus'),L('稅前；單位：元，如：120000','before tax; in NT$, e.g. 120000'),L('例：120,000','e.g. 120,000'),L('元','NT$'))+
- '<p class="calc" id="calc" aria-live="polite"></p><p class="priv">'+L('匿名送出。滿 50 筆後，你填的職等、考績、月薪、獎金會以實際數字列在公開清單；擔心被認出來，金額可以填到千元就好。為了讓你之後能修改，這支手機會記住你填的內容；共用手機請填完後按「清除這支手機的紀錄」。','Submitted anonymously. Once there are 50 entries, your grade, rating, salary and bonus appear as exact numbers in the public list. If you worry about being recognised, round to the nearest thousand. This device remembers your entry so you can edit it; on a shared phone, tap “Clear this device’s record” afterwards.')+'</p><p class="err" id="e-form" role="alert"></p><button class="btn pri" id="send" type="submit">'+(m?L('更新','Update'):L('送出','Submit'))+'</button>'}
+ '<p class="calc" id="calc" aria-live="polite"></p><p class="priv">'+L('匿名送出。滿 50 筆後，你填的職等、考績、月薪、獎金會以實際數字列在公開清單；擔心被認出來，金額可以填到千元就好。為了讓你之後能修改，這支手機會記住你填的內容；共用手機請填完後按「清除我的定位」。','Submitted anonymously. Once there are 50 entries, your grade, rating, salary and bonus appear as exact numbers in the public list. If you worry about being recognised, round to the nearest thousand. This device remembers your entry so you can edit it; on a shared phone, tap “Clear my position” afterwards.')+'</p><p class="err" id="e-form" role="alert"></p><button class="btn pri" id="send" type="submit">'+(m?L('更新','Update'):L('送出','Submit'))+'</button>'}
 function msg(k){return {
  unitS:L('⚠️ 單位是「元」不是「萬」，例如 6 萬請填 60000','⚠️ Enter full NT$, e.g. 60000, not 6'),
  bandit:L('⚠️ 你是山賊嗎？月薪超過 100 萬，請再確認','⚠️ Are you a bandit? Over NT$1,000,000 a month, please check'),
