@@ -205,6 +205,9 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){var r=e.target.closest&&e.target.closest('[data-nx]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+r.dataset.nx);document.querySelector('[data-nx="'+sel+'"]').focus()}});
 document.addEventListener('toggle',function(e){if(e.target.id==='nxD'&&e.target.isConnected)open=e.target.open},true);
 function pick(i){sel=i;document.querySelector('#nopat .nx').outerHTML=chart(sel);document.querySelector('#nopat .nb[aria-live]').innerHTML=brk(sel)}
-/* 各季獎金池基礎是 FY27 Q1 的幾倍：[市場平均, 最低, 最高]，給頁面推估 Q2～Q4 */
-window.NOPAT={render:render,ratio:function(){var b=nx(NX[NOW]);return [5,6,7].map(function(k){return [nx(NX[k])/b,lo(NX[k])/b,hi(NX[k])/b]})},data:function(){return NX.map(function(r){return[r.y+r.q,+nx(r).toFixed(1),r.lo?+lo(r).toFixed(1):null,r.hi?+hi(r).toFixed(1):null]}).concat([['avg',+AVG.toFixed(1)]],INST.map(function(s){return[s.e].concat(s.q.map(function(x){return x&&+x.toFixed(1)}),[f28(s)&&+f28(s).toFixed(1)])}))}};
+/* 給頁面推估 Q2～Q4，每季都是 [市場平均, 最低, 最高]：
+   grow＝「超過 25 萬的部分」是 Q1 的幾倍（和獎金公式推導同一套）；avg＝平均每人獎金是 Q1 的幾倍 */
+window.NOPAT={render:render,
+ grow:function(){var b=nx(NX[NOW])/AVG-1;return [5,6,7].map(function(k){return [nx,lo,hi].map(function(f){return Math.max(0,(f(NX[k])/AVG-1)/b)})})},
+ avg:function(){var m=function(x){return 1+(x/AVG-1)*KEEP},b=m(nx(NX[NOW]));return [5,6,7].map(function(k){return [nx,lo,hi].map(function(f){return m(f(NX[k]))/b})})},ratio:function(){var b=nx(NX[NOW]);return [5,6,7].map(function(k){return [nx(NX[k])/b,lo(NX[k])/b,hi(NX[k])/b]})},data:function(){return NX.map(function(r){return[r.y+r.q,+nx(r).toFixed(1),r.lo?+lo(r).toFixed(1):null,r.hi?+hi(r).toFixed(1):null]}).concat([['avg',+AVG.toFixed(1)]],INST.map(function(s){return[s.e].concat(s.q.map(function(x){return x&&+x.toFixed(1)}),[f28(s)&&+f28(s).toFixed(1)])}))}};
 })();

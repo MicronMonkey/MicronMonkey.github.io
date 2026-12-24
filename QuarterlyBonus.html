@@ -48,7 +48,7 @@ var QB={
 <script src="salary-share.js?v=2"></script>
 <script src="pull-refresh.js?v=2"></script>
 <script src="share-link.js?v=1"></script>
-<script src="nopat.js?v=16"></script>
+<script src="nopat.js?v=17"></script>
 
 <script>
 (function(){
@@ -218,15 +218,16 @@ function mineCard(s){
  else pr='<p class="d" style="margin-top:8px">'+L('逐筆資料滿 50 筆後，這裡會顯示你的 PR 值。','Your PR appears here once there are 50 entries.')+'</p>';
  return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn" type="button" data-a="forget">'+L('清除我的定位','Clear my position')+'</button></div></section>';
 }
-/* ---------- FY27 全年試算：Q1 實際 × 各季獎金池基礎的倍數（NOPAT.ratio）。Q1 全現金，Q2～Q4 現金、股票各半 ---------- */
+/* ---------- FY27 全年試算：和獎金公式推導同一套。固定的 25 萬（× 考績倍數）不變，其餘乘各季成長倍數（NOPAT.grow）。
+   Q1 不到 30 萬多半是考績倍數較低，拆不出 25 萬，改乘平均倍數（NOPAT.avg）。Q1 全現金，Q2～Q4 現金、股票各半 ---------- */
 var fcG='',fcIn='';
 function fcBase(){
  if(fcG==='in'){var x=parseFloat(half(fcIn).replace(/[^\d.]/g,''));return {b:x>0?x*(en?1000:10000):0,n:L('你輸入的 Q1 金額','Your Q1 amount')}}
- var m=mine();if(fcG==='me'&&m)return {b:m.bonus,mo:m.salary?m.bonus/m.salary:0,n:L('我的 Q1','My Q1')};
+ var m=mine();if(fcG==='me'&&m)return {b:m.bonus,r:m.rating,mo:m.salary?m.bonus/m.salary:0,n:L('我的 Q1','My Q1')};
  var r=stats.by_grade.filter(function(g){return g.grade===fcG})[0]||stats.overall;
  return {b:r.bonus,mo:r.months,q:r.bonus_q1!=null?[r.bonus_q1,r.bonus,r.bonus_q3]:null,k:r.n,n:(r.grade||L('全部人','Everyone'))+L('的 Q1 中位數',': Q1 median')};
 }
-function fcSum(b,i){var q=NOPAT.ratio().map(function(r){return b*r[i]}),s=(q[0]+q[1]+q[2])/2;return {q:[b].concat(q),all:b+2*s,cash:b+s,st:s}}
+function fcSum(b,i,rt){var f=RG.a*(RG.k[rt]||1),lowB=b<3e5||rt&&!RG.k[rt],q=lowB?NOPAT.avg().map(function(r){return b*r[i]}):NOPAT.grow().map(function(r){return f+(b-f)*r[i]}),s=(q[0]+q[1]+q[2])/2;return {q:[b].concat(q),all:b+2*s,cash:b+s,st:s}}
 function fw(v){return en?Math.round(v/1000).toLocaleString('en-US')+'K':String(Math.round(v/10000))}
 function fcChart(m,a,z){
  var W=360,H=226,t=30,b=176,mx=Math.max.apply(null,z.q)*1.04,Y=function(v){return b-(b-t)*v/mx},F=function(x){return x.toFixed(1)},h='<path d="M10 '+b+'H350" stroke="#94a3b8"/>';
@@ -243,14 +244,17 @@ function fcChart(m,a,z){
 function fcStock(){return '<div class="fcS"><b>📈 '+L('股票什麼時候才拿得到？','When do you actually get the stock?')+'</b><ol><li><i>'+L('2027/9/2','Sep 2, 2027')+'</i>'+L('FY27 年度結束','FY27 ends')+'</li><li><i>'+L('約 2027 年 9～10 月','About Sep–Oct 2027')+'</i>'+L('Q2～Q4 累計的股票一次發放','Stock for Q2–Q4 is awarded together')+'</li><li><i>'+L('約 2028 年 9～10 月','About Sep–Oct 2028')+'</i>'+L('滿一年歸屬，這時才真正屬於你','Vests after one year; only then is it yours')+'</li></ol><p>'+L('實際價值要看 2028 年歸屬時的股價，可能比上面的金額多，也可能少。發放和歸屬月份是依制度推估，公司還沒公布確切日期。','What it is worth depends on the share price when it vests in 2028, which may be higher or lower than shown. The award and vesting months are our estimate; Micron has not published exact dates.')+'</p></div>'}
 function fcOut(){
  var B=fcBase();if(!(B.b>0))return '<p class="empty">'+L('輸入 Q1 金額，就會算出 Q2～Q4 和全年。','Enter your Q1 amount to see Q2–Q4 and the full year.')+'</p>';
- var m=fcSum(B.b,0),a=fcSum(B.b,1),z=fcSum(B.b,2),U=en?'':' <small>萬</small>',N=en?'NT$':'',st=Math.round(m.st/1e4)*1e4,al=Math.round(m.all/1e4)*1e4,T=function(hd,rows){return '<div class="scroll"><table class="raw"><thead><tr>'+hd.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(x){return '<td>'+fw(x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'};
+ var m=fcSum(B.b,0,B.r),a=fcSum(B.b,1,B.r),z=fcSum(B.b,2,B.r),U=en?'':' <small>萬</small>',N=en?'NT$':'',st=Math.round(m.st/1e4)*1e4,al=Math.round(m.all/1e4)*1e4,T=function(hd,rows){return '<div class="scroll"><table class="raw"><thead><tr>'+hd.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(x){return '<td>'+fw(x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'};
  return '<div class="fcT"><span>'+B.n+' '+money(B.b)+L('，全年大概',', full year about')+'</span><b>'+N+fw(al)+U+'</b><small>'+L('範圍 '+fw(a.all)+'～'+fw(z.all)+' 萬','Range NT$'+fw(a.all)+'–'+fw(z.all))+(B.mo?L('，約 '+(B.mo*m.all/B.b).toFixed(0)+' 個月月薪',', about '+(B.mo*m.all/B.b).toFixed(0)+' months of salary'):'')+'</small></div>'+
  '<div class="nk"><div><span>💵 '+L('現金','Cash')+'</span><b style="color:#047857">'+fw(al-st)+U+'</b></div><div><span>📈 '+L('股票','Stock')+'</span><b style="color:#b45309">'+fw(st)+U+'</b></div></div>'+fcChart(m,a,z)+fcStock()+
  (B.q?'<h3 class="h3">'+L('領較少、較多的人，全年大概多少','Full year for lower and higher earners')+'</h3>'+T([L('Q1 領的金額','Q1 level'),'Q1',L('全年','Year'),L('現金','Cash'),L('股票','Stock')],B.q.map(function(x,i){var s=fcSum(x,0);return [[L('較少（後 25%）','Lower (25th pct.)'),L('中間','Middle'),L('較多（前 25%）','Higher (75th pct.)')][i],x,s.all,Math.round(s.all/1e4)*1e4-Math.round(s.st/1e4)*1e4,Math.round(s.st/1e4)*1e4]}))+'<p class="unit">'+L('單位：萬元','In thousand NT$')+(B.k<30?L('。目前只有 '+B.k+' 人，數字還會變動。','. Only '+B.k+' people so far, so this will move.'):'')+'</p>':'')+
  '<details class="more"><summary>'+L('悲觀和樂觀情況、怎麼算','Low and high cases, and method')+'</summary>'+T([L('情況','Case'),'Q2','Q3','Q4',L('全年','Year')],[[L('最悲觀','Lowest')].concat(a.q.slice(1),a.all),[L('市場平均','Consensus')].concat(m.q.slice(1),m.all),[L('最樂觀','Highest')].concat(z.q.slice(1),z.all)])+'<ul class="nm"><li>'+[
-  L('算法：Q1 金額 × 各季獎金池基礎是 Q1 的幾倍。市場平均是 Q2 ','Method: Q1 amount × each quarter’s pool base relative to Q1. Consensus gives Q2 ')+NOPAT.ratio().map(function(r,i){return (i?'Q'+(i+2)+' ':'')+r[0].toFixed(2)+L(' 倍','×')}).join(L('、',', '))+L('。','.'),
+  L('和「獎金公式推導」同一套公式：（25 萬 + 月薪 × 倍數）× 考績倍數。25 萬不變，只有月薪的倍數跟著財報變。','Same formula as “How the bonus formula works”: (NT$250K + salary × multiple) × rating factor. The NT$250K stays; only the multiple moves with results.'),
+  L('月薪的倍數：Q1 ','Salary multiple: Q1 ')+RG.b.toFixed(1)+NOPAT.grow().map(function(r,i){return L('、',', ')+'Q'+(i+2)+' '+(RG.b*r[0]).toFixed(1)}).join('')+L('（Q2 起用市場平均預估）。',' (consensus from Q2).'),
+  L('例子：月薪 10 萬、考績 3，Q3 是 25 + 10 × '+(RG.b*NOPAT.grow()[1][0]).toFixed(1)+' ≈ '+Math.round(25+10*RG.b*NOPAT.grow()[1][0])+' 萬。','Example: salary NT$100K, rating 3, Q3 is 250 + 100 × '+(RG.b*NOPAT.grow()[1][0]).toFixed(1)+' ≈ NT$'+Math.round(250+100*(RG.b*NOPAT.grow()[1][0]).toFixed(1))+'K.'),
   L('假設考績、月薪和發放人數都不變。調薪或考績改變，金額會不同。','Assumes the same rating, salary and headcount. A raise or new rating changes the result.'),
-  L('獎金不一定和獲利等比例增減，美光曾舉例獲利 2 倍、獎金約 1.7 倍，所以高低差可能比表上小。','Bonuses may not move one-for-one with profit (Micron’s example: 2× profit, about 1.7× bonus), so the real spread may be narrower.'),
+  L('Q1 不到 30 萬的，直接乘平均每人獎金的成長倍數。','Q1 amounts under NT$300K use the growth in the average bonus instead.'),
+  L('公式是我們用 Q1 資料推估的，公司沒有公布，要等 Q2 發放才能驗證。','We estimated this formula from Q1 data. Micron has not published one, and Q2 will be the first real test.'),
   L('都是稅前，不含年度 IPP。','Before tax, and excludes the annual IPP.')].join('</li><li>')+'</li></ul></details>';
 }
 function fcCard(s){
