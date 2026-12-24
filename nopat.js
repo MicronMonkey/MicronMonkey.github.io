@@ -148,20 +148,19 @@ function gmOpen(){
  '<h3 class="h3">'+L('對獎金池有什麼影響？','What does it mean for the bonus pool?')+'</h3><ul><li>'+L('毛利率每少 1 個百分點，獎金池基礎每季約少 '+pt.toFixed(0)+' 億美元。','Each point of gross margin is worth about $'+(pt/10).toFixed(1)+'B a quarter to the pool base.')+'</li><li>'+L('例如 FY27 Q4 從 87% 掉到 85%，會從 '+v(q4)+' 億變成約 '+v(q4-2*pt)+' 億。','For example, 85% instead of 87% in FY27 Q4 would take it from '+v(q4)+' to about '+v(q4-2*pt)+'.')+'</li><li>'+L('圖表的算法：FY27 用 87%，FY28 用市場平均 85.2%。FY29 以後沒有畫。','The charts use 87% for FY27 and the 85.2% consensus for FY28. FY29 onward is not shown.')+'</li></ul>');
 }
 /* 頁面上的連結清單，點了開彈出視窗 */
-/* 公司大約分出幾 %。FY26 基準與 Q1 獎金池（億台幣）、台灣人數（萬）、全球人數（萬）、匯率（2026/12/24 收盤）
+/* 公司大約分出幾 %。FY26 基準與 Q1 獎金池（億台幣）、台灣人數（萬）、匯率（2026/12/24 收盤）
    gw：台灣占全球加權獎金池的比例，用網友整理的各地人數 × 薪酬倍數（美國 3 倍、新加坡 1.5 倍等）算出，是假設 */
-var POOL={b:37.5,q:70.5,tw:1.5,gl:6.1,fx:33.04,gw:.1476};
+var POOL={b:37.5,q:70.5,tw:1.5,fx:33.04,gw:.1476};
 function poolPop(){
- var P=POOL,q=nx(NX[NOW]),tb=P.b/P.fx/AVG*100,tq=P.q/P.fx/q*100,lo=tq*P.gl/P.tw,hi=tq/P.gw,p=function(x,d){return x.toFixed(d)+'%'},a=function(u,z,e){return '<a href="'+u+'" target="_blank" rel="noopener">'+L(z,e)+'</a>'},big=function(x){return en?'NT$'+(x/10).toFixed(2)+'B':x+' 億台幣'};
+ var P=POOL,q=nx(NX[NOW]),tb=P.b/P.fx/AVG*100,tq=P.q/P.fx/q*100,gl=tq/P.gw,p=function(x,d){return x.toFixed(d)+'%'},a=function(u,z,e){return '<a href="'+u+'" target="_blank" rel="noopener">'+L(z,e)+'</a>'},big=function(x){return en?'NT$'+(x/10).toFixed(2)+'B':x+' 億台幣'};
  pop('💸 '+L('公司大約分出幾 %？','What share does Micron pay out?'),
- '<p>'+L('公司沒有公布比例。用公開報導的獎金池回推，台灣員工這一季大約分到 <b>'+p(tq,2)+'</b>，全球粗估 <b>'+p(lo,1)+' 以上</b>。','Micron does not publish a share. Working back from the reported bonus pool, Taiwan employees get about <b>'+p(tq,2)+'</b> this quarter; globally a rough <b>'+p(lo,1)+' or more</b>.')+'</p>'+
+ '<p>'+L('公司沒有公布比例。用公開報導的獎金池回推，台灣員工這一季大約分到 <b>'+p(tq,2)+'</b>，全球員工合計約 <b>'+p(gl,1)+'</b>。','Micron does not publish a share. Working back from the reported bonus pool, Taiwan employees get about <b>'+p(tq,2)+'</b> this quarter; all employees worldwide about <b>'+p(gl,1)+'</b>.')+'</p>'+
  '<table class="raw"><thead><tr><th></th><th>'+L('FY26 基準','FY26 base')+'</th><th>FY27 Q1</th></tr></thead><tbody>'+[
   [L('NOPAT − CAPEX','NOPAT − CAPEX'),v(AVG)+L(' 億美元',''),v(q)+L(' 億美元','')],
   [L('台灣獎金池','Taiwan pool'),big(P.b),L('約 ','~')+big(P.q)],
   [L('平均每人','Per person'),L(Math.round(P.b/P.tw)+' 萬','NT$'+Math.round(P.b/P.tw*10)+'k'),L('約 '+Math.round(P.q/P.tw)+' 萬','~NT$'+Math.round(P.q/P.tw*10)+'k')],
   [L('台灣分到','Taiwan share'),p(tb,1),'<b>'+p(tq,2)+'</b>']].map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>'}).join('')+'</tbody></table>'+
- '<h3 class="h3">'+L('全球為什麼可能更高','Why the global share may be higher')+'</h3><p>'+L(p(lo,1)+' 是假設全球 6.1 萬人都和台灣領一樣多。獎金池會依各國物價水準調整，所以實際可能更高。如果改用網友整理的各地人數和薪酬倍數（例如美國是台灣的 3 倍），大約是 '+p(hi,1)+'。這些倍數是假設。',p(lo,1)+' assumes all 61,000 employees get the same as Taiwan. The pool is adjusted for each country’s price level, so the real share may be higher. With community-assumed headcounts and pay multipliers (e.g. US at 3× Taiwan) it is about '+p(hi,1)+'. Those multipliers are assumptions.')+'</p>'+
- '<h3 class="h3">'+L('誰可以領','Who is eligible')+'</h3><p>'+L('處長以下適用，扣掉的高階主管很少，估計頂多 100 多人，對比例幾乎沒有影響。','Directors and below. The senior executives left out are few, an estimated 100-odd people at most, so they barely change the share.')+'</p>'+
+ '<h3 class="h3">'+L('全球 '+p(gl,1)+' 怎麼算','How we get '+p(gl,1)+' worldwide')+'</h3><p>'+L('獎金池會依各國物價水準調整。用網友整理的各地人數和薪酬倍數（例如美國是台灣的 3 倍）加權，台灣約占全球獎金池的 '+p(P.gw*100,1)+'，所以 '+p(tq,2)+' ÷ '+p(P.gw*100,1)+' ≈ '+p(gl,1)+'。各地倍數是假設，不是公司公布的數字。','The pool is adjusted for each country’s price level. Weighting community-assumed headcounts and pay multipliers (e.g. US at 3× Taiwan), Taiwan is about '+p(P.gw*100,1)+' of the global pool, so '+p(tq,2)+' ÷ '+p(P.gw*100,1)+' ≈ '+p(gl,1)+'. The multipliers are assumptions, not company figures.')+'</p>'+
  '<h3 class="h3">'+L('財報會公布員工薪酬嗎','Do the financials show employee pay?')+'</h3><p>'+L('目前沒有直接公布員工薪酬占多少。新的會計準則會要求把費用拆開揭露，包含員工薪酬，美光從 <b>2028 財年的年報</b>開始適用。到時就能更準確地驗算。','Not directly today. A new accounting standard requires expenses, including employee compensation, to be broken out. Micron will apply it from its <b>fiscal 2028 annual report</b>, which will allow a better check.')+'</p>'+
  '<p class="d">'+L('匯率 1 美元 = '+P.fx+' 元。Q1 獎金池是 10 月用華爾街預估試算的數字，不是最後發放的金額。來源：','US$1 = NT$'+P.fx+'. The Q1 pool was a trial figure from October based on Wall Street forecasts, not the final payout. Sources: ')+a('https://tw.news.yahoo.com/%E7%BE%8E%E5%85%89%E6%96%B0%E5%88%86%E6%BD%A4%E5%88%B6%E5%BA%A6%E6%9B%9D%E5%85%89-d2-%E8%81%B7%E7%AD%89%E5%B9%B4%E7%B8%BD%E8%96%AA%E9%85%AC%E8%A9%A6%E7%AE%97-63-%E8%90%AC%E8%AE%8A-041700988.html','獎金池','Bonus pool')+L('、',', ')+a('https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000044/mu-20261203.htm','美光 FY27 Q1 季報','Micron FY27 Q1 10-Q')+L('。','.')+'</p>')}
 /* 倍數下面的註解 */
