@@ -27,6 +27,7 @@
 .vp{display:grid;gap:2px}.vp>span{display:flex;align-items:center;gap:8px}.vp i{height:16px;border-radius:0 4px 4px 0;flex:none}.vp b{font-size:14px;line-height:18px}
 .vh{display:flex;gap:2px}.vh button{flex:1;min-width:0;border:0;background:none;padding:0;border-radius:6px}.vh button.on{background:var(--tint)}.vh span{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:150px;border-bottom:1px solid var(--line2)}.vh i{flex:1;max-width:18px;border-radius:4px 4px 0 0}.vh em{display:block;font-style:normal;font-size:12px;color:var(--sub);line-height:1.8}
 .vtb{white-space:normal}.vtb td,.vtb th{text-align:right}.vtb td small{display:block;color:var(--sub);font-weight:400;font-size:12px;line-height:1.35}
+.seg.sub button{font-size:14px;min-height:40px}.seg.sub button[aria-pressed=true]{background:var(--tint);color:var(--ac)}.dt{width:10px!important;height:10px!important;border:0!important;border-radius:50%}.vp em{font-style:normal;font-weight:400;font-size:12px;color:var(--sub)}
 #v1 .more>summary{min-height:44px}
 @media(max-width:359px){.seg.y4 button{font-size:13px;padding:0 2px}.seg.y4{gap:2px}}
 </style>
@@ -34,7 +35,7 @@
 <body data-t="sal">
 <div class="wrap">
 <header class="hd" id="hd"></header>
-<p class="demo">🔍 預覽頁：「FY27 vs FY26」比較頁的試做版，還沒放上正式網站。<a href="Salary.html">回正式頁</a></p>
+<p class="demo">🔍 預覽頁：「FY27 vs FY26」和「新人 vs 老鳥」的試做版，還沒放上正式網站。<a href="Salary.html">回正式頁</a></p>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <main id="main"></main>
 <section class="notes" id="notes"></section>
@@ -63,7 +64,7 @@ function del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
 function js(k){try{return JSON.parse(get(k)||'null')}catch(e){return null}}
 var en=(get('salaryPortalLanguage')||'')==='en';
 function L(z,e){return en?e:z}
-var S=null,A=null,Q=0,pv=null,st={tab:'sal',me:js('mm-salary-me'),scope:'vs',vm:'d',vg:'',last:+js('mm-salary-last')||0, /* scope：日常薪情年度，'' = 全區間 */
+var S=null,A=null,Q=0,pv=null,st={tab:'sal',me:js('mm-salary-me'),scope:'vs',vm:'d',vg:'',vp:'a',ng:'',ny:0,last:+js('mm-salary-last')||0, /* scope：日常薪情年度，'' = 全區間 */
  /* 日常薪情：圖表篩選 */ ser:'',sser:'E',off:{},
  /* 日常薪情：清單 */ ls:'',lg:'',lt:'',q:'',sort:'grade',desc:false,show:30,
  /* 年度開獎：圖表篩選 */ bs:'',promo:'',rate:'',bme:{},
@@ -187,7 +188,7 @@ function salCharts(P){
  sec('c3','⏳ '+L('熬出頭時間軸：領到這個月薪，平均要幾年','Time to break through: average years to reach a salary'),L('格子裡是平均年資，顏色越深越久。左右滑動看更多。','Average years. Darker = longer. Swipe sideways.'),chips('ser',SERS(inFY()),st.ser,'qk')+heat(P));
 }
 function fyn(k){return k==='vs'?'FY'+(FYS[0]%100)+' vs FY'+(FYS[1]%100):k?'FY'+String(k).slice(2):L('全區間','All')}
-function salHash(){return st.scope===FYS[0]?'':st.scope==='vs'?'#vs':st.scope?'#fy'+st.scope:'#all'}
+function salHash(){return st.scope===FYS[0]?'':st.scope==='vs'?(st.vp==='n'?'#new':'#vs'):st.scope?'#fy'+st.scope:'#all'}
 /* 換年度後，該年度沒有的職系、職等選項要清掉，否則會變成空白 */
 function fixSel(){var F=inFY(),h=function(x){return F.some(function(r){return r.g[0]===x})};if(st.ser&&!h(st.ser))st.ser='';if(st.sser&&!h(st.sser))st.sser='';if(st.ls&&!h(st.ls))st.ls='';if(st.lg&&!F.some(function(r){return r.g===st.lg}))st.lg=''}
 /* ---------- FY27 vs FY26 比較 ---------- */
@@ -250,8 +251,49 @@ function vsView(){
  (ipp.length?sec('v4','🎁 '+L('和 '+YEARS[0]+' IPP 調薪對照','Against '+YEARS[0]+' IPP raises'),L('同級行情漲幅，和大家自己填的調薪（未升遷）比。','Going-rate change vs self-reported raises (not promoted).'),key(L('同級中位數漲幅','Grade median change'),L('IPP 個人調薪中位數','Median IPP raise'),C2)+pairs(ipp,pf,C2)+'<div class="nb" style="margin-top:12px;max-width:none">'+L('<b>為什麼兩個數字不一樣？</b><br>原本薪水較高的人可能升到下一級，升上來和新進的人又從較低的位置開始，會把同級中位數往下拉。所以個人調了 15%，同級行情不一定也漲 15%。兩邊填寫的人也不同。','<b>Why do they differ?</b><br>Higher earners may move up a grade while newly promoted and new hires start lower, which pulls the median down. The two groups of respondents also differ.')+'</div>'):'')+
  '<section class="card"><h2>🙌 '+L(n+' 還缺你的資料',n+' needs your data')+'</h2><p class="d">'+L((function(){var a=grades(rows(VO)).filter(function(g){return rows(VO,g).length>=VOK&&rows(VN,g).length<VOK});return a.length?'這些職等 '+n+' 還不到 '+VOK+' 人：'+a.map(function(g){return g+'（'+rows(VN,g).length+'）'}).join('、')+'。':'越多人填，比較越準。'})(),'More entries make the comparison more reliable.')+'</p><button class="btn pri" style="width:100%" type="button" data-give="salary">📝 '+L('匿名貢獻日常薪情','Share salary anonymously')+'</button></section>'}
 
+/* ---------- 新人 vs 老鳥 ---------- */
+var NJ=3,NS=5,NG=5,NP=50; /* 新人：總年資未滿 3 年；老鳥：5 年以上；倒掛：同職等年資差 5 年以上；至少 50 組才列 */
+var NC=['#1d4ed8','#d97706'];
+function invr(y,g){var k=0,n=0,by=group(rows(y,g),'g');Object.keys(by).forEach(function(q){by[q].forEach(function(a){by[q].forEach(function(b){if(b.e-a.e>=NG){n++;if(a.s>b.s)k++}})})});return{n:n,r:n?k/n:0}}
+function jr(y,g){return rows(y,g).filter(function(r){return r.e<NJ}).map(sal)}
+function sr(y,g){return rows(y,g).filter(function(r){return r.e>=NS}).map(sal)}
+/* 多一年年資，月薪多多少（所有年資差 1 年以上的兩人，取中位數斜率，不怕極端值） */
+function slope(R){var o=[];R.forEach(function(a){R.forEach(function(b){if(b.e-a.e>=1)o.push((b.s-a.s)/(b.e-a.e))})});return o.length?mid(o):0}
+function nwMe(){
+ var m=st.me||{},r='',w=L(' 萬','');
+ if(st.me){var R=rows(VN,m.g),j=R.filter(function(x){return m.e-x.e>=3}).map(sal),s=R.filter(function(x){return x.e-m.e>=3}).map(sal),
+  c=function(t,a,k,z){return '<div><span>'+t+'</span>'+(a.length>=5?'<b>'+Math.round(k/a.length*100)+'%</b><small>'+L(a.length+' 人裡有 '+k+' 人，中位數 '+n2(mid(a))+' 萬',k+' of '+a.length+', median '+n2(mid(a)))+'</small>':'<b class="s">'+L('資料太少','Too few')+'</b><small>'+L('只有 '+a.length+' 人','Only '+a.length)+'</small>')+'</div>'};
+  r='<div class="res">'+c('🐣 '+L('比你資淺 3 年以上，薪水卻比你高','3+ yrs junior but paid more'),j,j.filter(function(x){return x>m.s}).length)+c('🦅 '+L('比你資深 3 年以上，薪水卻比你低','3+ yrs senior but paid less'),s,s.filter(function(x){return x<m.s}).length)+'</div>'}
+ return '<section class="card dark" id="vme"><h2>📍 '+L('我被倒掛了嗎？','Am I inverted?')+'</h2><p class="d">'+L('和 FY'+(VN%100)+' 同職等的人比。只在你的手機計算，不會送出。','Compared with FY'+(VN%100)+' entries in your grade. Calculated on your device, never sent.')+'</p><form id="vsF" novalidate><div class="me"><label>'+L('職等','Grade')+'<input type="text" id="vg" autocapitalize="characters" autocomplete="off" maxlength="4" placeholder="E2" value="'+esc(m.g||'')+'"></label><label>'+L('年資（年）','Years')+'<input type="text" inputmode="decimal" id="vy" autocomplete="off" placeholder="8" value="'+(m.e==null?'':m.e)+'"></label><label>'+L('月薪（萬）','Salary ×10k')+'<input type="text" inputmode="decimal" id="vn" autocomplete="off" placeholder="9.4" value="'+(m.s==null?'':m.s)+'"></label></div><input type="hidden" id="vl" value="'+(st.last||'')+'"><div class="acts"><button class="btn pri" type="submit">'+L('看結果','Check')+'</button><button class="btn" type="button" data-a="clearme">'+L('清除','Clear')+'</button></div><p class="err" id="vE" role="alert"></p></form>'+r+'</section>'}
+function nwDots(G){
+ var g=st.ng&&G.indexOf(st.ng)>=0?st.ng:st.me&&G.indexOf(st.me.g)>=0?st.me.g:G.indexOf('E2')>=0?'E2':G[0],y=st.ny||VN,R=rows(y,g),J=jr(y,g),O=sr(y,g);
+ var all=rows(VO,g).concat(rows(VN,g)).map(sal),me=st.me&&st.me.g===g?st.me:null,lo=Math.floor(pq(all,.01)),hi=Math.ceil(pq(all,.99)),W=360,H=270,l=30,t=12,bt=30,xm=20,X=function(v){return l+(W-l-14)*Math.min(v,xm)/xm},Y=function(v){return H-bt-(H-bt-t)*(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)},h='',i,sp=hi-lo>12?4:hi-lo>5?2:1;
+ for(i=lo;i<=hi;i+=sp)h+='<path d="M'+l+' '+Y(i).toFixed(1)+'H'+(W-8)+'" stroke="#e2e8f0"/><text x="'+(l-6)+'" y="'+(Y(i)+4).toFixed(1)+'" text-anchor="end">'+i+'</text>';
+ for(i=0;i<=xm;i+=5)h+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle">'+i+(i===xm?'+':'')+'</text>';
+ h+=R.map(function(r){return '<circle cx="'+X(r.e).toFixed(1)+'" cy="'+Y(r.s).toFixed(1)+'" r="4" fill="'+(r.e<NJ?NC[0]:r.e>=NS?NC[1]:'#94a3b8')+'" fill-opacity=".7" stroke="#fff"/>'}).join('');
+ var ln=function(a,x0,x1,c){if(a.length<VMIN)return '';var v=Y(mid(a));return '<path d="M'+X(x0)+' '+v.toFixed(1)+'H'+X(x1)+'" stroke="#fff" stroke-width="6"/><path d="M'+X(x0)+' '+v.toFixed(1)+'H'+X(x1)+'" stroke="'+c+'" stroke-width="3"/>'};
+ h+=ln(J,0,NJ,NC[0])+ln(O,NS,xm,NC[1]);
+ if(J.length>=VMIN)h+='<path d="M'+X(NJ)+' '+Y(mid(J)).toFixed(1)+'H'+X(xm)+'" stroke="'+NC[0]+'" stroke-width="1.5" stroke-dasharray="4 4"/>';
+ if(me)h+='<circle cx="'+X(me.e).toFixed(1)+'" cy="'+Y(me.s).toFixed(1)+'" r="9" fill="#fde047" stroke="#0f172a" stroke-width="2"/><text x="'+X(me.e).toFixed(1)+'" y="'+(Y(me.s)+4).toFixed(1)+'" text-anchor="middle" style="fill:#0f172a;font-weight:800;font-size:'+(en?8:10)+'px">'+L('我','Me')+'</text>';
+ var un=J.length>=VMIN&&O.length>=VMIN?O.filter(function(v){return v<mid(J)}).length:0;
+ return sec('n3','🔍 '+L('一個點就是一個人','One dot per person'),L('藍色虛線是新人中位數。落在虛線下面的橘點，就是薪水比一般新人還低的老鳥。','Dashed blue = newcomer median. Orange dots under it are seniors paid less than a typical newcomer.'),chips('ng',G.map(function(x){return[x,x,gc(x)]}),g,'qk')+chips('ny',[[VN,'FY'+(VN%100)],[VO,'FY'+(VO%100)]],y,'qk')+
+ '<ul class="nl"><li><i class="dt" style="background:'+NC[0]+'"></i>'+L('新人（未滿 '+NJ+' 年）','Newcomer (<'+NJ+' yrs)')+'</li><li><i class="dt" style="background:#94a3b8"></i>'+L(NJ+'–未滿 '+NS+' 年',NJ+'–'+NS+' yrs')+'</li><li><i class="dt" style="background:'+NC[1]+'"></i>'+L('老鳥（'+NS+' 年以上）','Senior ('+NS+'+ yrs)')+'</li></ul><svg class="sc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(g)+' '+L('年資和月薪','experience vs salary')+'">'+h+'</svg><p class="unit">'+L('橫軸：總年資（年）　縱軸：月薪（萬）','X: total experience (yrs)　Y: salary (×10k)')+'</p>'+
+ (J.length>=VMIN&&O.length>=VMIN?'<p class="nb" style="max-width:none;margin:12px 0 0">'+L(g+' 在 FY'+(y%100)+'：'+O.length+' 位老鳥裡，有 <b>'+un+' 位（'+Math.round(un/O.length*100)+'%）</b>薪水低於新人中位數 '+n2(mid(J))+' 萬。',g+' in FY'+(y%100)+': <b>'+un+' of '+O.length+' seniors ('+Math.round(un/O.length*100)+'%)</b> are paid less than the newcomer median of '+n2(mid(J))+'.')+'</p>':'<p class="empty" style="margin-top:10px">'+L('新人或老鳥不到 '+VMIN+' 人，先不下結論。','Under '+VMIN+' newcomers or seniors. No conclusion yet.')+'</p>'))}
+function nwView(){
+ var G=grades(S).filter(function(g){return rows(VO,g).length>=VOK&&rows(VN,g).length>=VOK}),o='FY'+(VO%100),n='FY'+(VN%100),T=invr(VN,''),T0=invr(VO,'');
+ var I=G.map(function(g){var a=invr(VO,g),b=invr(VN,g);return a.n>=NP&&b.n>=NP?{k:badge(g)+(st.me&&st.me.g===g?' '+ME():''),a:a.r,b:b.r}:null}).filter(Boolean),
+ N=G.map(function(g){var a=jr(VN,g),b=sr(VN,g),c=jr(VO,g),d=sr(VO,g);return a.length>=VMIN&&b.length>=VMIN?{g:g,a:mid(a),b:mid(b),na:a.length,nb:b.length,old:c.length>=VMIN&&d.length>=VMIN?mid(d)-mid(c):null}:null}).filter(Boolean),
+ Z=G.map(function(g){return{k:badge(g),a:Math.max(0,slope(rows(VO,g))*1e4),b:Math.max(0,slope(rows(VN,g))*1e4)}}),pf=function(x){return Math.round(x*100)+'%'},mx=Math.max.apply(null,N.map(function(r){return Math.max(r.a,r.b)}).concat(1)),worse=N.filter(function(r){return r.a>r.b});
+ return '<section class="hero"><span>🐣 '+L(n+' 同職等、年資差 '+NG+' 年以上的兩個人，資淺的反而領比較多','Same grade, '+NG+'+ years apart: the junior one is paid more ('+n+')')+'</span><span class="big">'+pf(T.r)+'</span><div class="tot"><span>'+(T.r>0?L('大約每 <b>'+Math.round(1/T.r)+'</b> 組就有 1 組倒掛','About 1 in <b>'+Math.round(1/T.r)+'</b> pairs'):'')+L('，'+o+' 是 '+pf(T0.r),'. '+o+': '+pf(T0.r))+'</span></div></section>'+
+ '<p class="nb" style="max-width:none;margin:0 0 12px">'+(worse.length?L('<b>結論：</b>'+worse.map(function(r){return r.g}).join('、')+' 的新人中位數已經超過老鳥。','<b>Finding:</b> newcomers’ median is above seniors’ in '+worse.map(function(r){return r.g}).join(', ')+'.'):L('<b>結論：</b>沒有整體倒掛，能比的職等都是老鳥中位數比較高。但個別的倒掛不少。','<b>Finding:</b> no overall inversion. Seniors’ median is higher in every grade we can compare, but individual cases are common.'))+'</p>'+nwMe()+
+ (N.length?sec('n1','⚖️ '+L('同職等，新人和老鳥各領多少','Newcomer vs senior pay in the same grade'),L(n+' 月薪中位數。新人是總年資未滿 '+NJ+' 年，老鳥是 '+NS+' 年以上。',n+' median. Newcomer = under '+NJ+' yrs total experience; senior = '+NS+'+.'),key(L('新人','Newcomer'),L('老鳥','Senior'),NC)+'<div class="vb">'+N.map(function(r){var df=r.b-r.a;return '<div class="vr"><span class="vl">'+badge(r.g)+'</span><span class="vp">'+[[r.a,r.na],[r.b,r.nb]].map(function(x,i){return '<span><i style="width:'+(x[0]/mx*58).toFixed(1)+'%;background:'+NC[i]+'"></i><b>'+n2(x[0])+L(' 萬','')+' <em>'+x[1]+L(' 人','')+'</em></b></span>'}).join('')+'</span><small>'+(df>=0?L('老鳥多 ','Senior +'):L('新人多 ','Newcomer +'))+n2(Math.abs(df))+L(' 萬','')+(r.old==null?'':L('（'+o+(r.old>=0?' 多 ':' 少 ')+n2(Math.abs(r.old))+' 萬）',' ('+o+': '+wan(r.old)+')'))+(Math.min(r.na,r.nb)<10?L('　人數少','　few entries'):'')+'</small></div>'}).join('')+'</div>'):'')+
+ (I.length?sec('n2','🔀 '+L('各職等的倒掛比例','Inversion rate by grade'),L('同職等任選兩個年資差 '+NG+' 年以上的人，資淺的領比較多的機率。差幾個百分點可能只是填寫的人不同。','Chance that the junior of two people '+NG+'+ years apart is paid more. A few points’ difference may just be who responded.'),key(o,n)+pairs(I,pf)):'')+
+ nwDots(G)+
+ sec('n4','⏳ '+L('多一年年資，月薪多多少','What one more year is worth'),L('同職等裡，年資每多一年，月薪大約多幾元。數字越小，越容易倒掛。','Extra monthly TWD per additional year within a grade. Smaller = easier to invert.'),key(o,n)+pairs(Z,function(x){return int(Math.round(x/10)*10)+L(' 元','')}))+
+ '<section class="card"><h2>💡 '+L('看的時候要注意','Keep in mind')+'</h2><ul class="nm" style="margin-bottom:0"><li>'+L('表單填的是總工作年資，包含前一份工作，所以「新人」是資淺的人，不一定是剛進公司。','The form asks for total experience including past jobs, so “newcomer” means junior, not necessarily a new hire.')+'</li><li>'+L('能力好的老鳥可能已經升到下一級，留在同職等的人比較容易看起來被倒掛。','Strong seniors may already have been promoted, so those left in a grade look more inverted.')+'</li><li>'+L('這裡沒有考慮考績、部門和學歷。','Rating, department and education are not considered.')+'</li></ul></section>'}
+
 function salView(){
- var nav='<div class="seg y4" role="group" aria-label="'+L('選年度','Year')+'">'+[''].concat(FYS,'vs').map(function(k){return '<button type="button" data-fy="'+k+'" aria-pressed="'+(k===st.scope)+'">'+fyn(k)+'</button>'}).join('')+'</div>';if(st.scope==='vs')return nav+vsView();
+ var nav='<div class="seg y4" role="group" aria-label="'+L('選年度','Year')+'">'+[''].concat(FYS,'vs').map(function(k){return '<button type="button" data-fy="'+k+'" aria-pressed="'+(k===st.scope)+'">'+fyn(k)+'</button>'}).join('')+'</div>';if(st.scope==='vs')return nav+'<div class="seg sub" role="group">'+[['a','📈 '+L('漲多少','Pay change')],['n','🐣 '+L('新人 vs 老鳥','Newcomer vs senior')]].map(function(t){return '<button type="button" data-vp="'+t[0]+'" aria-pressed="'+(t[0]===st.vp)+'">'+t[1]+'</button>'}).join('')+'</div>'+(st.vp==='n'?nwView():vsView());
  fixSel();var F=inFY(),P=pool();
  return nav+hero('📊 '+(st.scope?L(fyn(st.scope)+' 調查人數',fyn(st.scope)+' respondents')+'<small style="font-size:13px;font-weight:400;margin-left:8px">'+L((st.scope-1)+'/10–'+st.scope+'/9 填寫','Submitted Oct '+(st.scope-1)+' – Sep '+st.scope)+'</small>':L('總調查人數（母體樣本）','Total respondents (sample)')),F.length,'salary')+meCard()+'<div id="cw">'+salCharts(P)+'</div>'+
  sec('raw','📋 '+L('逐筆資料（Raw data）','Raw data'),L('每一列是一個人填的實際數字，點標題可以排序。同名部門未滿 5 人顯示為「其他」。','One row per person. Tap a header to sort. Departments under 5 entries show as Other.'),'<div class="sel"><label>'+L('職系','Series')+'<select id="ls">'+opt(SERS(inFY()),st.ls)+'</select></label><label>'+L('職等','Grade')+'<select id="lg">'+opt([['',L('全部','All')]].concat(grades(F).map(function(g){return[g,g]})),st.lg)+'</select></label><label>'+L('團隊','Team')+'<select id="lt">'+opt([['',L('全部','All')],['G','Global'],['S','Site']],st.lt)+'</select></label></div><div class="tools"><input type="text" id="q" placeholder="🔍 '+L('搜尋部門、職等、團隊','Search dept, grade, team')+'" value="'+esc(st.q)+'" aria-label="'+L('搜尋','Search')+'"><button class="btn csv" type="button" data-a="csv">📥 CSV</button></div><div id="rawT">'+rawTable()+'</div>');
@@ -306,9 +348,10 @@ document.addEventListener('click',function(e){
  if(d.t){var c=b.closest('.card'),t=JSON.parse(d.t),tip=b.closest('.bx').nextElementSibling.nextElementSibling;c.querySelectorAll('.col.on').forEach(function(x){x.classList.remove('on')});c.querySelectorAll('.tip').forEach(function(x){x.innerHTML=''});b.classList.add('on');tip.innerHTML='<strong>'+esc(t[0])+'</strong>'+t[1].map(function(r){return '<span><i>'+esc(r[0])+'</i><b>'+esc(r[1])+'</b></span>'}).join('')}
  else if(d.tab){st.tab=d.tab;try{history.replaceState(null,'',location.pathname+location.search+(d.tab==='sal'?salHash():'#'+d.tab))}catch(e){}st.fil=false;st.bshow=30;render();var y=$('tabs').offsetTop;if(scrollY>y)scrollTo(0,y)}
  else if('fy' in d){st.scope=d.fy==='vs'?'vs':d.fy?+d.fy:'';st.off={};st.show=30;try{history.replaceState(null,'',location.pathname+location.search+salHash())}catch(e){}keep(render)}
+ else if(d.vp){st.vp=d.vp;try{history.replaceState(null,'',location.pathname+location.search+salHash())}catch(e){}keep(render)}
  else if(d.vt){var vt=JSON.parse(d.vt);b.parentNode.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$('vtip').innerHTML='<strong>'+esc(vt[0])+'</strong>'+vt[1].map(function(x){return '<span><i>'+x[0]+'</i><b>'+x[1]+'</b></span>'}).join('')}
  else if(d.give)openForm(d.give);
- else if(d.f){st[d.f]=d.v;if(d.f==='ser'){st.sser=d.v;st.off={}}if(d.f==='sser'){st.off={};$('scW').innerHTML=scatter(pool());return}keep(render)}
+ else if(d.f){st[d.f]=d.f==='ny'?+d.v:d.v;if(d.f==='ser'){st.sser=d.v;st.off={}}if(d.f==='sser'){st.off={};$('scW').innerHTML=scatter(pool());return}keep(render)}
  else if(d.off){st.off[d.off]=!st.off[d.off];var x=b.parentNode.scrollLeft;$('scW').innerHTML=scatter(pool());document.querySelector('#scW .lg').scrollLeft=x}
  else if(d.s){if(st.sort===d.s)st.desc=!st.desc;else{st.sort=d.s;st.desc=/^(s|e|m|o)$/.test(d.s)}$('rawT').innerHTML=rawTable()}
  else if(d.bs){if(st.bsort===d.bs)st.bdesc=!st.bdesc;else{st.bsort=d.bs;st.bdesc=d.bs!=='g'}$('brawT').innerHTML=brawTable()}
@@ -339,7 +382,7 @@ document.addEventListener('submit',function(e){
   if(er){$('meE').textContent=er;return}st.me={g:g,e:y,s:s};put('mm-salary-me',JSON.stringify(st.me));keep(render);document.querySelector('#me .res').scrollIntoView({block:'nearest'})}
  else if(e.target.id==='vsF'){var vg=grd($('vg').value),vy=numv($('vy').value),vn=numv($('vn').value),vl=numv($('vl').value);if(vn>=20000)vn/=10000;if(vl>=20000)vl/=10000;
   var ve=!/^[A-Z][A-Z0-9]$/.test(vg)?L('請填兩碼職等，例如 EA、E2','Enter a 2-character grade, e.g. EA, E2'):!(vy>=0&&vy<=50)?L('請填年資，單位是年','Enter years of experience'):!(vn>=2&&vn<=100)?L('請填現在月薪，單位是萬，例如 9.4','Enter salary in 10k TWD, e.g. 9.4'):$('vl').value.trim()&&!(vl>=2&&vl<=100)?L('去年月薪單位是萬，例如 8.4','Last year’s salary in 10k TWD, e.g. 8.4'):'';
-  if(ve){$('vE').textContent=ve;return}st.me={g:vg,e:vy,s:vn};st.last=vl||0;st.vg='';put('mm-salary-me',JSON.stringify(st.me));put('mm-salary-last',String(st.last));keep(render);$('vme').querySelector('.res,.empty').scrollIntoView({block:'nearest'})}
+  if(ve){$('vE').textContent=ve;return}st.me={g:vg,e:vy,s:vn};st.last=vl||0;st.vg=st.ng='';put('mm-salary-me',JSON.stringify(st.me));put('mm-salary-last',String(st.last));keep(render);$('vme').querySelector('.res,.empty').scrollIntoView({block:'nearest'})}
  else if(e.target.id==='bmeF'){var o={g:grd($('bg').value),k:+$('bk').value,r:numv($('br').value),u:numv($('bu').value),p:+$('bp').value};if(!/^[A-Z][A-Z0-9]$/.test(o.g)||isNaN(o.r)||isNaN(o.u)){$('bmeE').textContent=L('請填職等、調薪和 RSU；沒有 RSU 填 0','Enter grade, raise and RSU (0 if none)');return}st.bme[yr()]=o;keep(render)}
  else if(e.target.id==='form')send();
 });
@@ -391,6 +434,7 @@ function load(){
  }).catch(function(){if(S)toast(L('更新失敗，稍後再試','Refresh failed'));else $('main').innerHTML='<section class="card"><h2>'+L('暫時讀不到資料','Can’t load data')+'</h2><p class="empty">'+L('請檢查網路後重試。','Check your connection and try again.')+'</p><button class="btn" type="button" data-a="retry">'+L('重試','Retry')+'</button></section>'});
 }
 if(location.hash==='#fy'+FYS[0])st.scope=FYS[0];
+if(location.hash==='#new')st.vp='n';
 if(location.hash==='#all')st.scope='';
 if(/^#fy20\d\d$/.test(location.hash)&&FYS.indexOf(+location.hash.slice(3))>=0)st.scope=+location.hash.slice(3);
 if(location.hash==='#ipp')st.tab='b'+YEARS[0];
