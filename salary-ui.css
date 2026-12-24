@@ -150,7 +150,7 @@ body[data-t=qb] .res div:nth-child(2) b{color:#1d4ed8}body[data-t=qb] .res div:n
 .fillq{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#047857;color:#fff;font-weight:700;font-size:16px}
 .nl .ac{border-top-color:#0f172a}.nl .e{border-top-color:#64748b}
 /* 毛利率小連結＋彈出視窗 */
-.gml{text-align:center;margin:2px 0 0}.gml button{border:0;background:none;color:var(--ac);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.gml{list-style:none;margin:12px 0 4px;padding:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.gml li+li{border-top:1px solid var(--line2)}.gml button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;color:var(--ac);font:inherit;font-size:15px;font-weight:700;line-height:1.35;text-align:left;cursor:pointer}.gml button:active{background:#eaf1fb}.gml i{font-style:normal;font-size:20px;line-height:1}
 .gm{padding:18px;font-size:14px;line-height:1.6}.gm p{margin:8px 0}.gm .h3{margin:16px 0 4px}.gm ul{margin:4px 0 16px;padding-left:1.2em}.gm a{color:var(--ac);font-weight:700}.gm .nx{display:block;width:100%;height:auto}.gm .unit{margin:4px 0 0}
 /* 下拉重新整理 */
 html{overscroll-behavior-y:contain}
@@ -162,3 +162,6 @@ html{overscroll-behavior-y:contain}
 /* 最上方右側：分享＋語言 */
 .hd .rt{display:flex;gap:6px}.hd .rt .lang{white-space:nowrap;font-weight:700}
 @media(max-width:359px){.hd .rt .lang{padding:0 9px;font-size:13px}.hd a.home{padding:0 9px;font-size:13px;white-space:nowrap}}
+.gm td small{display:block;color:var(--sub);line-height:1.3}.gm .ng ul{margin:0;padding:0}.gm>.btn{margin-top:14px}
+@media(max-width:430px){.gm table.raw{font-size:13px}.gm table.raw th,.gm table.raw td{padding-left:4px;padding-right:4px}}
+@media(max-width:350px){.gm{padding:14px}.gm table.raw{font-size:12px}}
