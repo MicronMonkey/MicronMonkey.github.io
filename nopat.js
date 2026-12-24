@@ -50,36 +50,46 @@ var NX=[
  /* 預估列用市場平均營收。lo、hi 直接填 NOPAT */
  {y:'FY27',q:'Q2',est:1,op:op(685.5,26.4),t:.155,cx:CX,ck:'m',lo:np(665,26.4,CXH),hi:np(708.3,26.4,CXL)},
  {y:'FY27',q:'Q3',est:1,op:op(727.4,29),t:.155,cx:CX,ck:'m',lo:np(662.9,29,CXH),hi:np(776.5,29,CXL)},
- {y:'FY27',q:'Q4',est:1,op:op(727.4,29),t:.155,cx:CX4,ck:'c',lo:np(662.9,29,CX28/4),hi:np(776.5,29,CX)}
+ {y:'FY27',q:'Q4',est:1,op:op(727.4,29),t:.155,cx:CX4,ck:'c',lo:np(662.9,29,CX28/4),hi:np(776.5,29,CX)},
+ /* FY28 沒有單季預估，只畫每季平均；市場平均營收、營業利益率 81.5%、花旗資本支出 ÷ 4 */
+ {y:'FY28',q:'平均',e:'avg',est:1,op:3138.1*.815/4,t:.155,cx:CX28/4,ck:'f'}
 ],UPDATED='2026/12/24',NOW=4;
-var en=false;function L(z,e){return en?e:z}
+NX[8].lo=Math.min.apply(null,INST.map(f28).filter(function(x){return x!=null}));NX[8].hi=Math.max.apply(null,INST.map(f28).filter(function(x){return x!=null}));
+var en=false;function qn(r){return r.e?L('每季平均','avg/qtr'):r.q}function L(z,e){return en?e:z}
 function nx(r){return r.op*(1-r.t)-r.cx}
 function lo(r){return r.lo==null?nx(r):r.lo}
 function hi(r){return r.hi==null?nx(r):r.hi}
 function v(x,d){return en?'$'+(x/10).toFixed(1)+'B':x.toFixed(d==null?0:d)}
 var AVG=NX.slice(0,4).reduce(function(s,r){return s+nx(r)},0)/4;
-function nextCx(i){var n=NX[i+1],q=n?n.y+' '+n.q:'FY28 Q1',k=NX[i].ck;return L('扣 '+q+' 資本支出（'+{a:'實際',g:'公司預估',m:'三個來源平均',c:'由花旗預估推算'}[k]+'）',q+' capex ('+{a:'actual',g:'guidance',m:'average of 3 forecasts',c:'from Citi’s forecast'}[k]+')')}
+function nextCx(i){if(i===8)return L('扣資本支出（花旗估全年 720 億 ÷ 4）','Capex (Citi’s FY28 $72B ÷ 4)');var n=NX[i+1],q=i<7?n.y+' '+n.q:'FY28 Q1',k=NX[i].ck;return L('扣 '+q+' 資本支出（'+{a:'實際',g:'公司預估',m:'三個來源平均',c:'由花旗預估推算'}[k]+'）',q+' capex ('+{a:'actual',g:'guidance',m:'average of 3 forecasts',c:'from Citi’s forecast'}[k]+')')}
 function brk(i){var r=NX[i],e=r.est?L('（市場平均預估）',' (consensus)'):'';
- return '<b class="nt">'+r.y+' '+r.q+e+'</b><span><i>'+L('營業利益','Operating income')+'</i><em>'+v(r.op,1)+'</em></span><span><i>'+L('扣稅（'+(r.t*100).toFixed(1)+'%）','Tax ('+(r.t*100).toFixed(1)+'%)')+'</i><em>−'+v(r.op*r.t,1)+'</em></span><span class="mid"><i>NOPAT</i><em>'+v(r.op*(1-r.t),1)+'</em></span><span><i>'+nextCx(i)+'</i><em>−'+v(r.cx,1)+'</em></span><span class="sum"><i>'+L('獎金池基礎','Pool base')+'</i><em>'+v(nx(r),1)+L(' 億美元','')+'</em></span>'}
+ return '<b class="nt">'+r.y+' '+qn(r)+e+'</b><span><i>'+L('營業利益','Operating income')+'</i><em>'+v(r.op,1)+'</em></span><span><i>'+L('扣稅（'+(r.t*100).toFixed(1)+'%）','Tax ('+(r.t*100).toFixed(1)+'%)')+'</i><em>−'+v(r.op*r.t,1)+'</em></span><span class="mid"><i>NOPAT</i><em>'+v(r.op*(1-r.t),1)+'</em></span><span><i>'+nextCx(i)+'</i><em>−'+v(r.cx,1)+'</em></span><span class="sum"><i>'+L('獎金池基礎','Pool base')+'</i><em>'+v(nx(r),1)+L(' 億美元','')+'</em></span>'}
 var FROM=2; /* 圖從 FY26 Q3 開始 */
+/* 線和點的顏色看各家對 FY28 的看法：綠樂觀、灰中間、紅悲觀；市場平均用藍色粗線 */
+function sc(s){return s.w?'#1d4ed8':GC3[s.g]}
 function chart(sel){
- var W=360,H=292,l=30,rt=112,top=26,bot=246,a=150,b=430,n=NX.length-FROM,X=function(k){return l+16+(W-l-rt-16)*(k-FROM)/(n-1)},Y=function(v){return bot-(bot-top)*(v-a)/(b-a)},h='',k,q1=nx(NX[NOW]),gd=GUIDE.q[0],ends=[];
- for(k=150;k<=400;k+=50)h+='<path d="M'+l+' '+Y(k).toFixed(1)+'H'+(W-rt+8)+'" stroke="#e2e8f0"/><text x="'+(l-5)+'" y="'+(Y(k)+4).toFixed(1)+'" text-anchor="end">'+(en?k/10:k)+'</text>';
- h+='<rect x="'+(X(sel)-19).toFixed(1)+'" y="6" width="38" height="'+(H-10)+'" rx="8" fill="#e2e8f0" opacity=".6"/>';
- var E=[4,5,6,7];h+='<path d="M'+E.map(function(k){return X(k).toFixed(1)+' '+Y(hi(NX[k])).toFixed(1)}).concat(E.slice().reverse().map(function(k){return X(k).toFixed(1)+' '+Y(lo(NX[k])).toFixed(1)})).join('L')+'Z" fill="#047857" opacity=".16"/>';
- INST.concat([GUIDE]).filter(function(s){return !s.nl&&s.q.some(function(v){return v!=null})}).forEach(function(s){var pt=[[NOW,q1]],one=s.q[1]==null;s.q.forEach(function(v,i){if(v!=null)pt.push([NOW+1+i,v]);else if(i===0)pt.push([NOW+1,gd])});
-  if(!one)h+='<path d="M'+pt.map(function(p){return X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}).join('L')+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.w?3:2.2)+'" stroke-dasharray="6 4"/>';
-  s.q.forEach(function(v,i){if(v==null)return;var x=X(NOW+1+i),y=Y(v);h+=one?'<rect x="'+(x-4.5).toFixed(1)+'" y="'+(y-4.5).toFixed(1)+'" width="9" height="9" transform="rotate(45 '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+s.c+'" stroke="#fff" stroke-width="1.5"/>':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6" fill="#fff" stroke="'+s.c+'" stroke-width="2.2"/>'});
-  if(!one)ends.push({s:s,y:Y(s.q[2]),v:s.q[2]})});
- h+='<path d="M'+NX.slice(FROM,NOW+1).map(function(r,i){return X(FROM+i).toFixed(1)+' '+Y(nx(r)).toFixed(1)}).join('L')+'" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>';
+ var W=360,H=344,l=30,rt=104,top=26,bot=298,a=80,b=560,ST=(W-l-rt-28)/6.5,X=function(k){return l+14+ST*(k-FROM+(k===8?.5:0))},Y=function(v){return bot-(bot-top)*(v-a)/(b-a)},F=function(x){return x.toFixed(1)},h='',k,q1=nx(NX[NOW]),gd=np(680,26.4,CX),ends=[],hw=ST/2;
+ h+='<rect x="'+F(X(8)-hw-2)+'" y="6" width="'+F(ST+4)+'" height="'+(H-10)+'" rx="8" fill="#eff6ff"/>';
+ for(k=100;k<=500;k+=100)h+='<path d="M'+l+' '+F(Y(k))+'H'+F(X(8)+hw)+'" stroke="#e2e8f0"/><text x="'+(l-5)+'" y="'+F(Y(k)+4)+'" text-anchor="end">'+(en?k/10:k)+'</text>';
+ h+='<rect x="'+F(X(sel)-hw)+'" y="6" width="'+F(ST)+'" height="'+(H-10)+'" rx="8" fill="#cbd5e1" opacity=".55"/>';
+ var E=[4,5,6,7,8],P=function(f){return function(k){return F(X(k))+' '+F(Y(f(NX[k])))}};
+ h+='<path d="M'+E.map(P(hi)).concat(E.slice().reverse().map(P(lo))).join('L')+'Z" fill="#64748b" opacity=".15"/>';
+ INST.filter(function(s){return !s.nl}).sort(function(p,q){return (p.w||0)-(q.w||0)}).forEach(function(s){
+  var c=sc(s),f=f28(s),pt=[],O=s.old?' opacity=".55"':'';
+  if(s.q[1]!=null){pt=[[NOW,q1],[5,s.q[0]==null?gd:s.q[0]],[6,s.q[1]],[7,s.q[2]]];if(f!=null)pt.push([8,f]);
+   h+='<path d="M'+pt.map(function(p){return F(X(p[0]))+' '+F(Y(p[1]))}).join('L')+'" fill="none" stroke="'+c+'" stroke-width="'+(s.w?3:2)+'" stroke-dasharray="6 4"/>'}
+  s.q.forEach(function(v,i){if(v!=null&&s.q[1]!=null)h+='<circle cx="'+F(X(5+i))+'" cy="'+F(Y(v))+'" r="3.2" fill="#fff" stroke="'+c+'" stroke-width="2"/>'});
+  if(f!=null){h+='<circle cx="'+F(X(8))+'" cy="'+F(Y(f))+'" r="'+(s.w?5.5:4.5)+'" fill="'+c+'" stroke="#fff" stroke-width="1.5"'+O+'/>';ends.push({s:s,y:Y(f),v:f})}});
+ h+='<path d="M'+NX.slice(FROM,NOW+1).map(function(r,i){return F(X(FROM+i))+' '+F(Y(nx(r)))}).join('L')+'" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>';
  ends.sort(function(p,q){return p.y-q.y});for(k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15;
- ends.forEach(function(e){h+='<path d="M'+(X(7)+5).toFixed(1)+' '+Y(e.v).toFixed(1)+'L'+(X(7)+13).toFixed(1)+' '+e.y.toFixed(1)+'" stroke="'+e.s.c+'"/><text x="'+(X(7)+16).toFixed(1)+'" y="'+(e.y+4).toFixed(1)+'" style="fill:'+e.s.c+';font-weight:800;font-size:'+(en?10.5:12)+'px">'+(en?e.s.e.replace('Morgan ','M. ')+' '+(e.v/10).toFixed(1):e.s.n+' '+Math.round(e.v))+'</text>'});
- NX.forEach(function(r,k){if(k<FROM)return;var x=X(k).toFixed(1);if(!r.est){var y=Y(nx(r));h+='<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="'+(k===NOW?6:5)+'" fill="#0f172a" stroke="#fff" stroke-width="2"/><text class="nv" x="'+(k===NOW?x:(+x+9).toFixed(1))+'" y="'+(k===NOW?y-12:y+14).toFixed(1)+'"'+(k===NOW?' text-anchor="middle" style="font-size:16px"':'')+'>'+(en?(nx(r)/10).toFixed(1):Math.round(nx(r)))+'</text>'}
-  h+='<text class="nq" x="'+x+'" y="'+(bot+19)+'" text-anchor="middle">'+r.q+(r.est?'E':'')+'</text><rect class="nh" data-nx="'+k+'" x="'+(X(k)-19).toFixed(1)+'" y="0" width="38" height="'+H+'" fill="transparent" tabindex="0" role="button" aria-label="'+r.y+' '+r.q+(r.est?L(' 預估',' estimate'):'')+' '+L('獎金池基礎','pool base')+' '+v(nx(r),1)+L(' 億美元','')+'"/>'});
- h+='<text x="'+((X(2)+X(3))/2).toFixed(1)+'" y="'+(bot+36)+'" text-anchor="middle">FY26</text><text x="'+((X(4)+X(7))/2).toFixed(1)+'" y="'+(bot+36)+'" text-anchor="middle">FY27</text>';
- return '<svg class="nx" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+L('各季 NOPAT 減資本支出，含各機構預估','NOPAT minus capex by quarter, with forecasts')+'">'+h+'</svg>';
+ ends.forEach(function(e){h+='<path d="M'+F(X(8)+6)+' '+F(Y(e.v))+'L'+F(X(8)+hw+3)+' '+F(e.y)+'" stroke="'+sc(e.s)+'"/><text x="'+F(X(8)+hw+6)+'" y="'+F(e.y+4)+'" style="fill:#0f172a;font-weight:'+(e.s.w?800:600)+';font-size:'+(en?10.5:11.5)+'px">'+(en?e.s.e.replace('Morgan ','M. ').replace(' Paribas','')+' '+r10(e.v)/10:(e.s.n==='法國巴黎銀行'?'法巴':e.s.n)+' '+r10(e.v))+(e.s.old?'*':'')+'</text>'});
+ NX.forEach(function(r,k){if(k<FROM)return;var x=F(X(k));if(!r.est){var y=Y(nx(r));h+='<circle cx="'+x+'" cy="'+F(y)+'" r="'+(k===NOW?6:5)+'" fill="#0f172a" stroke="#fff" stroke-width="2"/><text class="nv" x="'+(k===NOW?x:F(X(k)+8))+'" y="'+F(k===NOW?y-11:y+13)+'" text-anchor="'+(k===NOW?'middle':'start')+'"'+(k===NOW?' style="font-size:16px"':'')+'>'+(en?(nx(r)/10).toFixed(1):Math.round(nx(r)))+'</text>'}
+  h+='<text class="nq" x="'+x+'" y="'+(bot+19)+'" text-anchor="middle">'+(r.e?L('平均','Avg'):r.q)+(r.est&&!r.e?'E':'')+'</text><rect class="nh" data-nx="'+k+'" x="'+F(X(k)-hw)+'" y="0" width="'+F(ST)+'" height="'+H+'" fill="transparent" tabindex="0" role="button" aria-label="'+r.y+' '+qn(r)+(r.est?L(' 預估',' estimate'):'')+' '+L('獎金池基礎','pool base')+' '+v(nx(r),1)+L(' 億美元','')+'"/>'});
+ [['FY26',2.5],['FY27',5.5]].forEach(function(t){h+='<text x="'+F(X(t[1]))+'" y="'+(bot+36)+'" text-anchor="middle">'+t[0]+'</text>'});
+ h+='<text x="'+F(X(8))+'" y="'+(bot+36)+'" text-anchor="middle">FY28E</text>';
+ return '<svg class="nx" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+L('各季 NOPAT 減資本支出，含各機構 FY27、FY28 預估','NOPAT minus capex by quarter, with FY27 and FY28 forecasts')+'">'+h+'</svg>';
 }
-function legend(){return '<ul class="nl"><li><i class="ac"></i>'+L('實際','Actual')+'</li><li><i class="e"></i>'+L('各家預估','Forecasts')+'</li><li><i class="r"></i>'+L('最悲觀到最樂觀，Q4 '+v(lo(NX[7]))+'～'+v(hi(NX[7])),'Lowest to highest, Q4 '+v(lo(NX[7]))+'–'+v(hi(NX[7])))+'</li>'+[GUIDE].concat(INST).filter(function(s){return s.q[0]!=null&&s.q[1]==null}).map(function(s){return '<li><svg width="12" height="12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="'+s.c+'"/></svg>'+L(s.n+'（只有 Q2）',s.e+' (Q2 only)')+' '+v(s.q[0])+'</li>'}).join('')+'</ul>'}
+function legend(){var K=function(c,t){return '<li><i class="sq" style="background:'+c+'"></i>'+t+'</li>'};return '<ul class="nl"><li><i class="ac"></i>'+L('實際','Actual')+'</li><li><i class="e" style="border-top-color:#1d4ed8"></i>'+L('市場平均','Consensus')+'</li>'+K(GC3[1],L('樂觀','Optimistic'))+K(GC3[0],L('中間','Middle'))+K(GC3[-1],L('悲觀','Pessimistic'))+'<li><i class="r" style="background:#64748b33"></i>'+L('最低到最高','Lowest to highest')+'</li></ul><p class="unit">'+L('FY28 各家只有全年預估，所以畫「每季平均」，不是哪一季的數字。* 是 9 月的舊預估。','FY28 forecasts are full-year only, so this is a quarterly average, not a specific quarter. * September estimate.')+'</p>'}
 /* FY28 橫條圖：由樂觀到悲觀 */
 var GC3={'1':'#047857','0':'#64748b','-1':'#be123c'};
 function r10(x){return Math.round(x/10)*10}
@@ -94,7 +104,7 @@ function bars(){
 function instTable(){return '<div class="scroll"><table class="raw"><thead><tr>'+[L('機構','Source'),'Q2','Q3','Q4','FY28'].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+INST.map(function(s){var f=f28(s);return '<tr><td><i class="sq" style="background:'+GC3[s.g]+'"></i> '+L(s.n==='法國巴黎銀行'?'法巴':s.n,s.e)+'</td>'+s.q.map(function(x){return '<td>'+(x==null?'–':en?(x/10).toFixed(1):Math.round(x))+'</td>'}).join('')+'<td>'+(f==null?'–':(en?r10(f)/10:r10(f))+(s.old?'*':''))+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function say(){return [[1,'😀 '+L('樂觀：2028 年還會更好','Optimistic: 2028 is even better')],[0,'😐 '+L('中間：2028 年大致持平','Middle: 2028 roughly flat')],[-1,'😟 '+L('悲觀：景氣快到頂，2028 年前後下滑','Pessimistic: close to the peak, falling around 2028')]].map(function(g){return '<div class="ng" style="--c:'+GC3[g[0]]+'"><h4>'+g[1]+'</h4><ul>'+INST.filter(function(s){return s.g===g[0]}).map(function(s){return '<li><a href="'+s.u+'" target="_blank" rel="noopener">'+L(s.n,s.e)+'</a> <small>'+s.d+'</small> '+L(s.z,s.ze)+'</li>'}).join('')+'</ul></div>'}).join('')}
 function n1(x){return (en?x/10:x).toFixed(1)}
-function table(){return '<div class="scroll"><table class="raw"><thead><tr>'+[L('季度','Quarter'),L('營業利益','Op. income'),'NOPAT',L('下季資本支出','Next capex'),L('扣完','After capex')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+NX.map(function(r){return '<tr><td>'+r.y+' '+r.q+(r.est?'E':'')+'</td><td>'+n1(r.op)+'</td><td>'+n1(r.op*(1-r.t))+'</td><td>'+n1(r.cx)+'</td><td class="v2">'+n1(nx(r))+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function table(){return '<div class="scroll"><table class="raw"><thead><tr>'+[L('季度','Quarter'),L('營業利益','Op. income'),'NOPAT',L('下季資本支出','Next capex'),L('扣完','After capex')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+NX.map(function(r){return '<tr><td>'+r.y+' '+(r.e?L('平均','avg'):r.q)+(r.est?'E':'')+'</td><td>'+n1(r.op)+'</td><td>'+n1(r.op*(1-r.t))+'</td><td>'+n1(r.cx)+'</td><td class="v2">'+n1(nx(r))+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function capexTable(){var R=function(u,z,e,d,y,a,q,k){var t=L(z,e);return '<tr'+(k?' style="font-weight:800"':'')+'><td>'+(u?'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>':t)+(d?' <small>'+d+'</small>':'')+'</td><td>'+y+'</td><td>'+n1(a)+'</td><td class="v2">'+n1(q)+'</td></tr>'};
  return '<div class="scroll"><table class="raw"><thead><tr>'+[L('來源','Source'),L('期間','Period'),L('預估','Est.'),L('每季','Per qtr')].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+
  R('https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf','美光','Micron','12/17',L('上半年','FY27 H1'),H1,NX[NOW].cx)+
@@ -152,5 +162,6 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){var r=e.target.closest&&e.target.closest('[data-nx]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+r.dataset.nx);document.querySelector('[data-nx="'+sel+'"]').focus()}});
 document.addEventListener('toggle',function(e){if(e.target.id==='nxD'&&e.target.isConnected)open=e.target.open},true);
 function pick(i){sel=i;document.querySelector('#nopat .nx').outerHTML=chart(sel);document.querySelector('#nopat .nb').innerHTML=brk(sel)}
-window.NOPAT={render:render,data:function(){return NX.map(function(r){return[r.y+r.q,+nx(r).toFixed(1),r.lo?+lo(r).toFixed(1):null,r.hi?+hi(r).toFixed(1):null]}).concat([['avg',+AVG.toFixed(1)]],INST.map(function(s){return[s.e].concat(s.q.map(function(x){return x&&+x.toFixed(1)}),[f28(s)&&+f28(s).toFixed(1)])}))}};
+/* 各季獎金池基礎是 FY27 Q1 的幾倍：[市場平均, 最低, 最高]，給頁面推估 Q2～Q4 */
+window.NOPAT={render:render,ratio:function(){var b=nx(NX[NOW]);return [5,6,7].map(function(k){return [nx(NX[k])/b,lo(NX[k])/b,hi(NX[k])/b]})},data:function(){return NX.map(function(r){return[r.y+r.q,+nx(r).toFixed(1),r.lo?+lo(r).toFixed(1):null,r.hi?+hi(r).toFixed(1):null]}).concat([['avg',+AVG.toFixed(1)]],INST.map(function(s){return[s.e].concat(s.q.map(function(x){return x&&+x.toFixed(1)}),[f28(s)&&+f28(s).toFixed(1)])}))}};
 })();

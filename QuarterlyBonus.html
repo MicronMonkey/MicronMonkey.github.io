@@ -29,7 +29,7 @@ var QB={
  PERIODS:[{id:'2027-01',label:'Q1・1/29 發放',en:'Q1, paid Jan 29'}]
 };
 </script>
-<link rel="stylesheet" href="salary-ui.css?v=14">
+<link rel="stylesheet" href="salary-ui.css?v=15">
 </head>
 <body data-t="qb">
 <div class="wrap">
@@ -48,7 +48,7 @@ var QB={
 <script src="salary-share.js?v=2"></script>
 <script src="pull-refresh.js?v=1"></script>
 <script src="share-link.js?v=1"></script>
-<script src="nopat.js?v=7"></script>
+<script src="nopat.js?v=8"></script>
 
 <script>
 (function(){
@@ -181,6 +181,47 @@ function mineCard(s){
  else pr='<p class="d" style="margin-top:8px">'+L('逐筆資料滿 50 筆後，這裡會顯示你的 PR 值。','Your PR appears here once there are 50 entries.')+'</p>';
  return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn pri" type="button" data-a="edit">'+L('修改','Edit')+'</button><button class="btn" type="button" data-a="withdraw">'+L('撤回資料','Withdraw')+'</button><button class="btn" type="button" data-a="forget">'+L('清除這支手機的紀錄','Clear this device’s record')+'</button></div></section>';
 }
+/* ---------- FY27 全年試算：Q1 實際 × 各季獎金池基礎的倍數（NOPAT.ratio）。Q1 全現金，Q2～Q4 現金、股票各半 ---------- */
+var fcG='',fcIn='';
+function fcBase(){
+ if(fcG==='in'){var x=parseFloat(half(fcIn).replace(/[^\d.]/g,''));return {b:x>0?x*(en?1000:10000):0,n:L('你輸入的 Q1 金額','Your Q1 amount')}}
+ var m=mine();if(fcG==='me'&&m)return {b:m.bonus,mo:m.salary?m.bonus/m.salary:0,n:L('我的 Q1','My Q1')};
+ var r=stats.by_grade.filter(function(g){return g.grade===fcG})[0]||stats.overall;
+ return {b:r.bonus,mo:r.months,q:r.bonus_q1!=null?[r.bonus_q1,r.bonus,r.bonus_q3]:null,k:r.n,n:(r.grade||L('全部人','Everyone'))+L('的 Q1 中位數',': Q1 median')};
+}
+function fcSum(b,i){var q=NOPAT.ratio().map(function(r){return b*r[i]}),s=(q[0]+q[1]+q[2])/2;return {q:[b].concat(q),all:b+2*s,cash:b+s,st:s}}
+function fw(v){return en?Math.round(v/1000).toLocaleString('en-US')+'K':String(Math.round(v/10000))}
+function fcChart(m,a,z){
+ var W=360,H=226,t=30,b=176,mx=Math.max.apply(null,z.q)*1.04,Y=function(v){return b-(b-t)*v/mx},F=function(x){return x.toFixed(1)},h='<path d="M10 '+b+'H350" stroke="#94a3b8"/>';
+ var bar=function(x,y0,y1,c){return '<path d="M'+x+' '+F(y0)+'V'+F(y1+4)+'q0 -4 4 -4h40q4 0 4 4V'+F(y0)+'z" fill="'+c+'"/>'};
+ m.q.forEach(function(v,i){var x=22+i*86,c=x+24,hf=i?v/2:v,y=Y(v);
+  if(i){h+='<path d="M'+x+' '+b+'V'+F(Y(hf)+1)+'h48V'+b+'z" fill="#047857"/>'+bar(x,Y(hf)-1,y,'#d97706')}else h+=bar(x,b,y,'#047857');
+  var I=function(yy,tx,c2){return '<text x="'+c+'" y="'+F(yy+4)+'" text-anchor="middle" style="fill:'+(c2||'#fff')+';font-weight:700;font-size:12px">'+tx+'</text>'};
+  if(b-y>40){if(i){h+=I((b+Y(hf))/2,mon(hf))+I((Y(hf)+y)/2,mon(hf),'#0f172a')}else h+=I((b+y)/2,L('全現金','Cash'))}
+  if(i){var e=x+58;h+='<path d="M'+(e-4)+' '+F(Y(z.q[i]))+'h8M'+e+' '+F(Y(z.q[i]))+'V'+F(Y(a.q[i]))+'M'+(e-4)+' '+F(Y(a.q[i]))+'h8" stroke="#64748b" stroke-width="1.5" fill="none"/>'}
+  h+='<text class="nv" x="'+c+'" y="'+F(y-7)+'" text-anchor="middle" style="font-size:16px">'+fw(v)+'</text><text class="nq" x="'+c+'" y="'+(b+18)+'" text-anchor="middle">Q'+(i+1)+'</text><text x="'+c+'" y="'+(b+34)+'" text-anchor="middle">'+(i?L('預估','est.'):L('填寫值','entered'))+'</text>'});
+ return '<svg class="nx" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(m.q.map(function(v,i){return 'Q'+(i+1)+' '+money(v)}).join(L('、',', ')))+'">'+h+'</svg><ul class="nl"><li><i class="sq" style="background:#047857"></i>'+L('現金','Cash')+'</li><li><i class="sq" style="background:#d97706"></i>'+L('股票（發放時價值）','Stock (value when awarded)')+'</li><li>⌶ '+L('最悲觀到最樂觀','Lowest to highest')+'</li></ul>';
+}
+/* 股票時程。FY27 結束日依 10-K／10-Q：最接近 8/31 的週四、共 52 週 = 2027/9/2。發放和歸屬月份是推估（FY26 年度獎酬是 2026/10/30 入帳），公司公布後在這裡改 */
+function fcStock(){return '<div class="fcS"><b>📈 '+L('股票什麼時候才拿得到？','When do you actually get the stock?')+'</b><ol><li><i>'+L('2027/9/2','Sep 2, 2027')+'</i>'+L('FY27 年度結束','FY27 ends')+'</li><li><i>'+L('約 2027 年 9～10 月','About Sep–Oct 2027')+'</i>'+L('Q2～Q4 累計的股票一次發放','Stock for Q2–Q4 is awarded together')+'</li><li><i>'+L('約 2028 年 9～10 月','About Sep–Oct 2028')+'</i>'+L('滿一年歸屬，這時才真正屬於你','Vests after one year; only then is it yours')+'</li></ol><p>'+L('實際價值要看 2028 年歸屬時的股價，可能比上面的金額多，也可能少。發放和歸屬月份是依制度推估，公司還沒公布確切日期。','What it is worth depends on the share price when it vests in 2028, which may be higher or lower than shown. The award and vesting months are our estimate; Micron has not published exact dates.')+'</p></div>'}
+function fcOut(){
+ var B=fcBase();if(!(B.b>0))return '<p class="empty">'+L('輸入 Q1 金額，就會算出 Q2～Q4 和全年。','Enter your Q1 amount to see Q2–Q4 and the full year.')+'</p>';
+ var m=fcSum(B.b,0),a=fcSum(B.b,1),z=fcSum(B.b,2),U=en?'':' <small>萬</small>',N=en?'NT$':'',st=Math.round(m.st/1e4)*1e4,al=Math.round(m.all/1e4)*1e4,T=function(hd,rows){return '<div class="scroll"><table class="raw"><thead><tr>'+hd.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(x){return '<td>'+fw(x)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'};
+ return '<div class="fcT"><span>'+B.n+' '+money(B.b)+L('，全年大概',', full year about')+'</span><b>'+N+fw(al)+U+'</b><small>'+L('範圍 '+fw(a.all)+'～'+fw(z.all)+' 萬','Range NT$'+fw(a.all)+'–'+fw(z.all))+(B.mo?L('，約 '+(B.mo*m.all/B.b).toFixed(0)+' 個月月薪',', about '+(B.mo*m.all/B.b).toFixed(0)+' months of salary'):'')+'</small></div>'+
+ '<div class="nk"><div><span>💵 '+L('現金','Cash')+'</span><b style="color:#047857">'+fw(al-st)+U+'</b></div><div><span>📈 '+L('股票','Stock')+'</span><b style="color:#b45309">'+fw(st)+U+'</b></div></div>'+fcChart(m,a,z)+fcStock()+
+ (B.q?'<h3 class="h3">'+L('領較少、較多的人，全年大概多少','Full year for lower and higher earners')+'</h3>'+T([L('Q1 領的金額','Q1 level'),'Q1',L('全年','Year'),L('現金','Cash'),L('股票','Stock')],B.q.map(function(x,i){var s=fcSum(x,0);return [[L('較少（後 25%）','Lower (25th pct.)'),L('中間','Middle'),L('較多（前 25%）','Higher (75th pct.)')][i],x,s.all,Math.round(s.all/1e4)*1e4-Math.round(s.st/1e4)*1e4,Math.round(s.st/1e4)*1e4]}))+'<p class="unit">'+L('單位：萬元','In thousand NT$')+(B.k<30?L('。目前只有 '+B.k+' 人，數字還會變動。','. Only '+B.k+' people so far, so this will move.'):'')+'</p>':'')+
+ '<details class="more"><summary>'+L('悲觀和樂觀情況、怎麼算','Low and high cases, and method')+'</summary>'+T([L('情況','Case'),'Q2','Q3','Q4',L('全年','Year')],[[L('最悲觀','Lowest')].concat(a.q.slice(1),a.all),[L('市場平均','Consensus')].concat(m.q.slice(1),m.all),[L('最樂觀','Highest')].concat(z.q.slice(1),z.all)])+'<ul class="nm"><li>'+[
+  L('算法：Q1 金額 × 各季獎金池基礎是 Q1 的幾倍。市場平均是 Q2 ','Method: Q1 amount × each quarter’s pool base relative to Q1. Consensus gives Q2 ')+NOPAT.ratio().map(function(r,i){return (i?'Q'+(i+2)+' ':'')+r[0].toFixed(2)+L(' 倍','×')}).join(L('、',', '))+L('。','.'),
+  L('假設考績、月薪和發放人數都不變。調薪或考績改變，金額會不同。','Assumes the same rating, salary and headcount. A raise or new rating changes the result.'),
+  L('獎金不一定和獲利等比例增減，美光曾舉例獲利 2 倍、獎金約 1.7 倍，所以高低差可能比表上小。','Bonuses may not move one-for-one with profit (Micron’s example: 2× profit, about 1.7× bonus), so the real spread may be narrower.'),
+  L('都是稅前，不含年度 IPP。','Before tax, and excludes the annual IPP.')].join('</li><li>')+'</li></ul></details>';
+}
+function fcCard(s){
+ var m=mine(),gs=s.by_grade.slice().sort(byGrade).map(function(g){return [g.grade,g.grade]}),o=[['',L('全部人','Everyone')]].concat(m?[['me',L('我','Me')]]:[],[['in',L('自己輸入','Type mine')]],gs);
+ if(!o.some(function(x){return x[0]===fcG}))fcG='';
+ return '<section class="card" id="fc"><h2>🔮 '+L('FY27 全年大概會領多少？','What might FY27 add up to?')+'</h2><p class="d">'+L('用大家填的 Q1，推估 Q2～Q4。Q1 全部發現金，Q2 起一半現金、一半股票。','Projects Q2–Q4 from the Q1 amounts people entered. Q1 is all cash; from Q2 it is half cash, half stock.')+'</p><div class="chips" role="group" aria-label="'+L('用誰的 Q1 來算','Base')+'">'+o.map(function(x){return '<button type="button" data-fc="'+x[0]+'" aria-pressed="'+(x[0]===fcG)+'">'+esc(x[1])+'</button>'}).join('')+'</div>'+(fcG==='in'?'<label class="fcI">'+L('我的 Q1','My Q1')+' <input id="fcIn" inputmode="decimal" autocomplete="off" placeholder="'+L('例如 48','e.g. 480')+'" value="'+esc(fcIn)+'"> '+L('萬元','thousand NT$')+'<small>'+L('只在這支手機上計算，不會送出','Calculated on this device only; nothing is sent')+'</small></label>':'')+'<div id="fcOut" aria-live="polite">'+fcOut()+'</div><p class="d nn">'+L('這是粗略推估，不是美光公布的金額，請不要當成確定收入。','A rough estimate, not a Micron figure. Do not count on it as income.')+'</p></section>';
+}
+$('body').addEventListener('input',function(e){if(e.target.id==='fcIn'){fcIn=e.target.value;$('fcOut').innerHTML=fcOut()}});
 function card(t,d,b){return '<section class="card"><h2>'+t+'</h2><p class="d">'+d+'</p>'+b+'</section>'}
 function render(){
  var s=stats,h='';if(!s)return;
@@ -190,6 +231,7 @@ function render(){
   h+='<section class="card"><h2>'+(s.total?L('目前 '+s.total+' 人填寫',ppl(s.total)+' so far'):L('還沒有人填寫','No entries yet'))+'</h2><p class="empty">'+L('再 '+(3-s.total)+' 人就會出現第一批統計。同一職等或同一考績滿 3 人，就會顯示該組的中位數。',(3-s.total)+' more needed for the first stats. Each grade or rating shows its median once it has 3 people.')+'</p></section>';
   $('body').innerHTML=h+rawCard();return;
  }
+ h+=fcCard(s);
  var bo=metric==='bonus',ALL=L('全部','All');
  h+='<div class="seg" role="group" aria-label="'+L('圖表單位','Chart unit')+'"><button type="button" data-m="bonus" aria-pressed="'+bo+'">'+L('看金額','Amount')+'</button><button type="button" data-m="months" aria-pressed="'+!bo+'">'+L('看幾個月','Months of salary')+'</button></div>';
  var SR=['E','T','M','D','P'].filter(function(x){return s.by_grade.some(function(g){return g.grade[0]===x})}),list=(rating?s.cells.filter(function(c){return c.rating===rating}):s.by_grade).filter(function(c){return !ser||c.grade[0]===ser}).sort(byGrade),what=bo?L('領多少','amount'):L('領幾個月','months');
@@ -206,6 +248,7 @@ function render(){
 $('body').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
  if(b.dataset.s){if(rawSort===b.dataset.s)rawDesc=!rawDesc;else{rawSort=b.dataset.s;rawDesc=b.dataset.s!=='grade'}redrawRaw()}
+ else if(b.dataset.fc!=null){fcG=b.dataset.fc;$('fc').outerHTML=fcCard(stats);var fi=$('fcIn')||$('fc').querySelector('[data-fc="'+fcG+'"]');fi.focus({preventScroll:true})}
  else if(b.dataset.more){rawShow+=50;redrawRaw()}
  else if(b.dataset.m){metric=b.dataset.m;render();$('body').querySelector('[data-m='+metric+']').focus({preventScroll:true})}
  else if(b.dataset.ser!=null){ser=b.dataset.ser;render();$('body').querySelector('[data-ser="'+ser+'"]').focus({preventScroll:true})}
