@@ -30,6 +30,12 @@ var QB={
 };
 </script>
 <link rel="stylesheet" href="salary-ui.css?v=16">
+<style>
+.res.amt{grid-template-columns:1fr 1fr}.amt .top{grid-column:1/-1}.amt .top>span{font-size:15px;font-weight:700;color:var(--ink)}.amt .top b{font-size:48px;line-height:1.15}.amt .top .pr{height:12px;border-radius:6px}.amt .top .pr>i{border-radius:6px}
+body[data-t=qb] .amt .all b{color:#475569}body[data-t=qb] .amt .all .pr>i{background:#64748b}
+.amt b.s,.amt .top b.s{font-size:16px;line-height:1.45;margin-top:4px}.amt .wt>i{opacity:.5}
+.mos{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line2);line-height:1.5}.mos b{white-space:nowrap}.mos small{display:block;font-size:13px;color:#334155;margin-top:2px}
+</style>
 </head>
 <body data-t="qb">
 <div class="wrap">
@@ -77,6 +83,7 @@ function frame(){
   L('不用登入，不收姓名、工號、部門，也不公布填寫時間。','No login. We don’t collect name, employee ID or department, and don’t publish entry times.'),
   L('滿 50 筆後會公開逐筆清單，列出每個人填的職等、考績、月薪和獎金。','Once there are 50 entries, a raw list shows each person’s grade, rating, salary and bonus.'),
   L('圖表：同一組滿 3 人才顯示，滿 5 人才畫箱型圖。中位數和箱子取到千元，最高、最低和離群值取到 5 千元。','Charts: a group needs 3 people to appear and 5 for a box plot. Medians and boxes are rounded to NT$1,000; highest, lowest and outliers to NT$5,000.'),
+  L('PR 值：用獎金金額比較，同一組滿 10 筆才顯示，獎金填 0 的不列入。','PR: based on bonus amounts. A group needs 10 entries, and entries with a bonus of 0 are left out.'),
   L('數字由大家自行填寫，未經查證，僅供參考。','Self-reported and unverified. For reference only.'),
   L('同一支手機每期算一筆，可以用「修改我的季獎金」更新。','One entry per device per period. Use “Edit my bonus” to update it.')].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
 }
@@ -207,16 +214,29 @@ function rawCard(){
 }
 function redrawRaw(){var n=$('raw');if(n)n.outerHTML=rawCard()}
 $('body').addEventListener('change',function(e){if(e.target.id==='rawG'){rawG=e.target.value;rawShow=30;redrawRaw()}});
+/* 我的定位：PR 一律用「金額」算。同職等、同職等同考績、全體各自滿 PRN 筆才顯示，不足時不合併職等；獎金填 0 的不列入；月數只對照中位數，不算 PR */
+var PRN=10;
+function medn(l,k){var a=l.map(function(x){return +x[k]}).sort(function(x,y){return x-y}),i=(a.length-1)/2;return (a[Math.floor(i)]+a[Math.ceil(i)])/2}
 function mineCard(s){
  var m=mine();if(!m)return '';
- var mo=m.bonus/m.salary,g=s.by_grade.filter(function(r){return r.grade===m.grade})[0],line,G=esc(m.grade);
- if(g){var d=Math.round((mo-g.months)*10)/10;line=L('同職等 '+G+' 的中位數是 ','The '+G+' median is ')+money(g.bonus)+L('、',', ')+mth(g.months)+L('。','. ')+(d===0?L('你的月數和中位數差不多。','You are about at the median.'):L('你比中位數'+(d>0?'多 ':'少 ')+Math.abs(d).toFixed(1)+' 個月。','You are '+Math.abs(d).toFixed(1)+' months '+(d>0?'above':'below')+' it.'))}
- else line=L(G+' 還沒滿 3 人，邀同職等的同事一起填就看得到比較。',G+' has fewer than 3 people. Invite coworkers in your grade to compare.');
- var pr='';share=[];
- if(raw&&raw.rows){var gl=raw.rows.filter(function(x){return x.grade===m.grade}),B=function(t,k,kg,l){var w=l.length?Math.round(l.filter(function(x){return x.months<mo}).length/l.length*100):0,p=l.length<5?0:Math.min(99,Math.max(1,w));if(p)share.push({k:k,kg:kg,p:p,s:L('贏過 '+w+'% 的人','Above '+w+'% of people')});return '<div><span>'+t+'</span>'+(p?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i>'+ME('left:'+p+'%')+'</i>':'<b class="s">'+L('資料太少','Too few')+'</b>')+'<small>'+L('共 '+l.length+' 人','of '+ppl(l.length))+'</small></div>'};
-  pr='<div class="res">'+B('🏅 '+L('同職等 '+G+' 的月數','Months, among '+G),L('獎金月數・同職等','Bonus months, my grade'),L('獎金月數・同職等 '+m.grade,'Bonus months, among '+m.grade),gl)+B('🐒 '+L('全部人的月數','Months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),L('獎金月數・全部人','Bonus months, everyone'),raw.rows)+'</div>'+(share.length?'<button class="btn shr" type="button" data-a="share">📤 '+L('產生 PR 分享卡（不含金額）','Make a PR share card (no amounts)')+'</button>':'')}
+ var mo=m.bonus/m.salary,G=esc(m.grade),pr='';share=[];
+ if(raw&&raw.rows){
+  var R=raw.rows.filter(function(x){return x.bonus>0}),gl=R.filter(function(x){return x.grade===m.grade}),cl=gl.filter(function(x){return x.rating===+m.rating}),ok=gl.length>=PRN;
+  var wait=function(n){return L('目前 '+n+' 筆，再 '+(PRN-n)+' 筆就能比較',n+' so far, '+(PRN-n)+' more to compare')};
+  var B=function(cls,t,sub,l,k,kg){
+   var n=l.length,w=n?Math.round(l.filter(function(x){return x.bonus<m.bonus}).length/n*100):0,p=Math.min(99,Math.max(1,w));
+   if(n>=PRN)share.push({k:k,kg:kg,p:p,s:L('贏過 '+w+'% 的人','Above '+w+'% of people')});
+   return '<div class="'+cls+'"><span>'+t+'</span>'+(n>=PRN?'<b>PR '+p+'</b><i class="pr"><i style="width:'+p+'%"></i>'+ME('left:'+p+'%')+'</i><small>'+L('贏過 '+w+'%，共 '+n+' 筆','Above '+w+'% of '+n+' entries')+'</small>':'<b class="s">'+wait(n)+'</b><i class="pr wt"><i style="width:'+n/PRN*100+'%"></i></i>')+(sub?'<small>'+sub+'</small>':'')+'</div>'};
+  var gm=ok&&medn(gl,'bonus'),gmo=ok&&medn(gl,'months');
+  pr='<div class="res amt">'+
+   B('top',L('同職等 '+G+' 的金額','Amount, among '+G),ok?L(G+' 中位數 '+money(gm),G+' median '+money(gm)):'',gl,L('季獎金金額・同職等','Bonus amount, my grade'),L('季獎金金額・同職等 '+m.grade,'Bonus amount, among '+m.grade))+
+   B('',L(G+'、考績 '+m.rating+' 的金額','Amount, '+G+' rating '+m.rating),'',cl,L('季獎金金額・同職等同考績','Bonus amount, same grade and rating'),L('季獎金金額・'+m.grade+' 同考績','Bonus amount, '+m.grade+', same rating'))+
+   B('all',L('全體的金額','Amount, everyone'),L('受職等影響，職等高通常較前面','Depends on grade: higher grades usually rank higher'),R,L('季獎金金額・全體','Bonus amount, everyone'),L('季獎金金額・全體','Bonus amount, everyone'))+
+   '</div><p class="mos">'+L('你領 ','You got ')+'<b>'+mth(mo)+'</b>'+(ok?L('，同職等中位數 ',', '+G+' median ')+'<b>'+mth(gmo)+'</b>':L('。同職等滿 '+PRN+' 筆後會顯示中位數','. The '+G+' median shows at '+PRN+' entries'))+'<small>'+L('月薪越低，月數通常越高，所以月數不算 PR。','Lower salaries usually get more months, so months are not ranked.')+'</small></p>'+
+   (ok?'':'<p class="d" style="margin-top:8px">'+L('找 '+G+' 的同事一起匿名填，就能看到比較。','Invite '+G+' coworkers to fill in anonymously and unlock the comparison.')+'</p>')+
+   (share.length?'<button class="btn shr" type="button" data-a="share">📤 '+L('產生 PR 分享卡（不含金額）','Make a PR share card (no amounts)')+'</button>':'')}
  else pr='<p class="d" style="margin-top:8px">'+L('逐筆資料滿 50 筆後，這裡會顯示你的 PR 值。','Your PR appears here once there are 50 entries.')+'</p>';
- return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+L('，等於 ',', or ')+mth(mo)+L('月薪',' of salary')+'</h2><p style="margin:6px 0 0">'+line+'</p>'+pr+'<div class="acts3"><button class="btn" type="button" data-a="forget">'+L('清除我的定位','Clear my position')+'</button></div></section>';
+ return '<section class="card dark mine"><h2>📍 '+(DEMO?L('（示範）','(Demo) '):'')+L('我的定位：','Me: ')+money(m.bonus)+'</h2>'+pr+'<div class="acts3"><button class="btn" type="button" data-a="forget">'+L('清除我的定位','Clear my position')+'</button></div></section>';
 }
 /* ---------- FY27 全年試算：和獎金公式推導同一套。固定的 25 萬（× 考績倍數）不變，其餘乘各季成長倍數（NOPAT.grow）。
    Q1 不到 30 萬多半是考績倍數較低，拆不出 25 萬，改乘平均倍數（NOPAT.avg）。Q1 全現金，Q2～Q4 現金、股票各半 ---------- */
