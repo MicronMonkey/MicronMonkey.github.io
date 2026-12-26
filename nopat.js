@@ -167,12 +167,12 @@ var LV='https://www.levels.fyi/companies/micron-technology/salaries/',SE='https:
  {n:'中國',e:'China',h:4300,m:.7,r:[['作業員到主管 0.6','Operators to managers 0.6',JT,'JETRO'],['半導體工程師 0.9','Semiconductor engineers 0.9',SE+'semiconductor-engineer/china','SalaryExpert']]},
  {n:'歐洲',e:'Europe',h:700,m:2,r:[['德國 1.6','Germany 1.6',SE+'semiconductor-engineer/germany','SalaryExpert'],['義大利 1.2','Italy 1.2',SE+'engineer-semiconductor/italy','SalaryExpert']]}],
  SW=SITES.reduce(function(t,x){return t+x.h*x.m},0),SH=SITES.reduce(function(t,x){return t+x.h},0);
-/* 同業：最近一季（2026 年 7～9 月）。op 營業利益、t 有效稅率、cx 當季資本支出、b 獎金，單位韓元兆、台幣十億；k 換成億美元（當季平均匯率 1,331 韓元、31.98 台幣） */
-var KW=1e4/1331,NT=10/31.98;
+/* 同業：最近一季（2026 年 7～9 月）。op 營業利益、t 有效稅率、cx 當季資本支出、b 獎金，單位韓元兆、台幣十億；k 換成億美元（當季平均匯率 1,426 韓元、31.98 台幣） */
+var KW=1e4/1426,NT=10/31.98;
 var PEER=[
  {n:'SK 海力士',e:'SK hynix',s:'海力士',se:'Hynix',k:KW,op:83.3338,t:1-39.7756/50.7,cx:13.6213,b:8.3334,z:'獎金為營業利益的 10%',ze:'Bonus is 10% of operating profit',u:[['https://finance.biggo.com/news/e7719221-60de-4a30-8410-7127b8c56f37','獎金','Bonus'],['https://news.skhynix.com/en/q3-2026-business-results/','財報','Results'],['https://www.etoday.co.kr/news/view/2648882','資本支出','Capex']]},
  {n:'三星半導體',e:'Samsung chips',s:'三星',se:'Samsung',k:KW,op:106.5365,t:23.4/98.5,cx:27.2,b:106.5365*.12,z:'獎金為半導體部門營業利益的 12%（10.5% ＋ 1.5%）',ze:'Bonus is 12% of chip-division operating profit (10.5% + 1.5%)',u:[['https://www.techtimes.com/articles/317086/20260525/samsung-electronics-bonus-deal-faces-shareholder-lawsuit-micron-tsmc-widen-capex-lead.htm','獎金','Bonus'],['https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results','財報','Results'],['https://www.thelec.kr/news/articleView.html?idxno=64531','資本支出','Capex']]},
- {n:'台積電',e:'TSMC',k:NT,op:876.45,t:.1621,cx:443.21,b:41.9*2,z:'員工分紅 419 億台幣，加上同額的業績獎金',ze:'Profit sharing of NT$41.9B plus an equal performance bonus',u:[['https://money.udn.com/money/story/5612/9908438','分紅','Bonus'],['https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-10/f83780000ddc0c3b48e57a87eab6814c4ab35058/3Q26%20ManagementReport.pdf','財報','Results']]}];
+ {n:'台積電',e:'TSMC',k:NT,op:876.45,t:.1621,cx:443.21,b:41.97*2,z:'員工分紅 419 億台幣，加上同額的業績獎金',ze:'Profit sharing of NT$41.9B plus an equal performance bonus',u:[['https://money.udn.com/money/story/5612/9908438','分紅','Bonus'],['https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-10/f83780000ddc0c3b48e57a87eab6814c4ab35058/3Q26%20ManagementReport.pdf','財報','Results']]}];
 var POOL={b:37.5,q:70.5,tw:1.5,fx:33.04,gw:15000/SW};
 function peerBox(gl){
  var m=NX[NOW],f=function(x){return Math.round(en?x/10:x).toLocaleString('en-US')},f1=function(x){return en?(x/10).toFixed(1):x<100?x.toFixed(1):f(x)},P=PEER.map(function(x){var o=x.op*x.k,a=o*(1-x.t),c=x.cx*x.k,b=x.b*x.k;return {n:L(x.n,x.e),sn:L(x.s||x.n,x.se||x.e),o:o,a:a,c:c,b:b,z:L(x.z,x.ze),u:x.u}});
