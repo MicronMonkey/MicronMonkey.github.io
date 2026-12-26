@@ -63,7 +63,7 @@ var NX=[
  {y:'FY27',q:'Q4',est:1,op:op(727.4,29),t:.155,cx:CX4,ck:'c',lo:np(662.9,29,CX28/4),hi:np(776.5,29,CX)},
  /* FY28 沒有單季預估，只畫每季平均；市場平均營收、營業利益率 81.5%、花旗資本支出 ÷ 4 */
  {y:'FY28',q:'平均',e:'avg',est:1,op:3138.1*.815/4,t:.155,cx:CX28/4,ck:'f'}
-],UPDATED='2026/12/25',NOW=4;
+],UPDATED='2026/12/26',NOW=4;
 NX[8].lo=Math.min.apply(null,INST.map(f28).filter(function(x){return x!=null}));NX[8].hi=Math.max.apply(null,INST.map(f28).filter(function(x){return x!=null}));
 var en=false;function qn(r){return r.e?L('每季平均','avg/qtr'):r.q}function L(z,e){return en?e:z}
 function nx(r){return r.op*(1-r.t)-r.cx}
